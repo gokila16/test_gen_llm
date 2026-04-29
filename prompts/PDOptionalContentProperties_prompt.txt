@@ -1,0 +1,486 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.graphics.optionalcontent.PDOptionalContentProperties
+PACKAGE: org.apache.pdfbox.pdmodel.graphics.optionalcontent
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] PDOptionalContentProperties()
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 8 | Params: 0
+│  Body:
+    public PDOptionalContentProperties()
+    {
+        this.dict = new COSDictionary();
+        this.dict.setItem(COSName.OCGS, new COSArray());
+        COSDictionary d = new COSDictionary();
+
+        // Name optional but required for PDF/A-3
+        d.setString(COSName.NAME, "Top");
+
+        this.dict.setItem(COSName.D, d);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDOptionalContentProperties(COSDictionary props)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public PDOptionalContentProperties(COSDictionary props)
+    {
+        this.dict = props;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void addGroup(PDOptionalContentGroup ocg)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 12 | Params: 1
+│  Body:
+    public void addGroup(PDOptionalContentGroup ocg)
+    {
+        COSArray ocgs = getOCGs();
+        ocgs.add(ocg.getCOSObject());
+
+        //By default, add new group to the "Order" entry so it appears in the user interface
+        COSArray order = getD().getCOSArray(COSName.ORDER);
+        if (order == null)
+        {
+            order = new COSArray();
+            getD().setItem(COSName.ORDER, order);
+        }
+        order.add(ocg);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] BaseState getBaseState()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 0
+│  Body:
+    public BaseState getBaseState()
+    {
+        COSDictionary d = getD();
+        COSName name = (COSName)d.getItem(COSName.BASE_STATE);
+        return BaseState.valueOf(name);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSDictionary getCOSObject()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public COSDictionary getCOSObject()
+    {
+        return this.dict;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] PDOptionalContentGroup getGroup(String name)
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 18 | Params: 1
+│  Body:
+    public PDOptionalContentGroup getGroup(String name)
+    {
+        COSArray ocgs = getOCGs();
+        for (COSBase o : ocgs)
+        {
+            COSDictionary ocg = toDictionary(o);
+            if (ocg == null)
+            {
+                continue;
+            }
+            String groupName = ocg.getString(COSName.NAME);
+            if (groupName.equals(name))
+            {
+                return new PDOptionalContentGroup(ocg);
+            }
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] String[] getGroupNames()
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 24 | Params: 0
+│  Body:
+    public String[] getGroupNames()
+    {
+        COSArray ocgs = dict.getCOSArray(COSName.OCGS);
+        if (ocgs == null)
+        {
+            return new String[0];
+        }
+        int size = ocgs.size();
+        String[] groups = new String[size];
+        for (int i = 0; i < size; i++)
+        {
+            COSBase obj = ocgs.get(i);
+            COSDictionary ocg = toDictionary(obj);
+            if (ocg == null)
+            {
+                groups[i] = "";
+            }
+            else
+            {
+                groups[i] = ocg.getString(COSName.NAME);
+            }
+        }
+        return groups;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] Collection<PDOptionalContentGroup> getOptionalContentGroups()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 14 | Params: 0
+│  Body:
+    public Collection<PDOptionalContentGroup> getOptionalContentGroups()
+    {
+        Collection<PDOptionalContentGroup> coll = new ArrayList<>();
+        COSArray ocgs = getOCGs();
+        for (COSBase base : ocgs)
+        {
+            COSDictionary dictionary = toDictionary(base);
+            if (dictionary != null)
+            {
+                coll.add(new PDOptionalContentGroup(dictionary));
+            }
+        }
+        return coll;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] boolean hasGroup(String groupName)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 12 | Params: 1
+│  Body:
+    public boolean hasGroup(String groupName)
+    {
+        String[] layers = getGroupNames();
+        for (String layer : layers)
+        {
+            if (layer.equals(groupName))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] boolean isGroupEnabled(String groupName)
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 19 | Params: 1
+│  Body:
+    public boolean isGroupEnabled(String groupName)
+    {
+        boolean result = false;
+        COSArray ocgs = getOCGs();
+        for (COSBase o : ocgs)
+        {
+            COSDictionary ocg = toDictionary(o);
+            if (ocg == null)
+            {
+                continue;
+            }
+            String name = ocg.getString(COSName.NAME);
+            if (groupName.equals(name) && isGroupEnabled(new PDOptionalContentGroup(ocg)))
+            {
+                result = true;
+            }
+        }
+        return result;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] boolean isGroupEnabled(PDOptionalContentGroup group)
+│  Kind: Public Method
+│  Complexity: 8 | LOC: 35 | Params: 1
+│  Body:
+    public boolean isGroupEnabled(PDOptionalContentGroup group)
+    {
+        //TODO handle Optional Content Configuration Dictionaries,
+        //i.e. OCProperties/Configs
+
+        PDOptionalContentProperties.BaseState baseState = getBaseState();
+        boolean enabled = baseState != BaseState.OFF;
+        //TODO What to do with BaseState.Unchanged?
+
+        if (group == null)
+        {
+            return enabled;
+        }
+
+        COSDictionary d = getD();
+        COSArray on = d.getCOSArray(COSName.ON);
+        if (on != null)
+        {
+            for (COSBase o : on)
+            {
+                COSDictionary dictionary = toDictionary(o);
+                if (dictionary == group.getCOSObject())
+                {
+                    return true;
+                }
+            }
+        }
+
+        COSArray off = d.getCOSArray(COSName.OFF);
+        if (off != null)
+        {
+            for (COSBase o : off)
+            {
+                COSDictionary dictionary = toDictionary(o);
+                if (dictionary == group.getCOSObject())
+                {
+                    return false;
+                }
+            }
+        }
+
+        return enabled;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBaseState(BaseState state)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setBaseState(BaseState state)
+    {
+        COSDictionary d = getD();
+        d.setItem(COSName.BASE_STATE, state.getName());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] boolean setGroupEnabled(String groupName,boolean enable)
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 19 | Params: 2
+│  Body:
+    public boolean setGroupEnabled(String groupName, boolean enable)
+    {
+        boolean result = false;
+        COSArray ocgs = getOCGs();
+        for (COSBase o : ocgs)
+        {
+            COSDictionary ocg = toDictionary(o);
+            if (ocg == null)
+            {
+                continue;
+            }
+            String name = ocg.getString(COSName.NAME);
+            if (groupName.equals(name) && setGroupEnabled(new PDOptionalContentGroup(ocg), enable))
+            {
+                result = true;
+            }
+        }
+        return result;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] boolean setGroupEnabled(PDOptionalContentGroup group,boolean enable)
+│  Kind: Public Method
+│  Complexity: 10 | LOC: 57 | Params: 2
+│  Body:
+    public boolean setGroupEnabled(PDOptionalContentGroup group, boolean enable)
+    {
+        COSDictionary d = getD();
+        COSArray on = d.getCOSArray(COSName.ON);
+        if (on == null)
+        {
+            on = new COSArray();
+            d.setItem(COSName.ON, on);
+        }
+
+        COSArray off = d.getCOSArray(COSName.OFF);
+        if (off == null)
+        {
+            off = new COSArray();
+            d.setItem(COSName.OFF, off);
+        }
+
+        boolean found = false;
+        if (enable)
+        {
+            for (COSBase o : off)
+            {
+                COSDictionary groupDictionary = toDictionary(o);
+                if (groupDictionary == group.getCOSObject())
+                {
+                    //enable group
+                    off.remove(o);
+                    on.add(o);
+                    found = true;
+                    break;
+                }
+            }
+        }
+        else
+        {
+            for (COSBase o : on)
+            {
+                COSDictionary groupDictionary = toDictionary(o);
+                if (groupDictionary == group.getCOSObject())
+                {
+                    //disable group
+                    on.remove(o);
+                    off.add(o);
+                    found = true;
+                    break;
+                }
+            }
+        }
+        if (!found)
+        {
+            if (enable)
+            {
+                on.add(group.getCOSObject());
+            }
+            else
+            {
+                off.add(group.getCOSObject());
+            }
+        }
+        return found;
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.graphics.optionalcontent.PDOptionalContentProperties in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/graphics/optionalcontent/PDOptionalContentPropertiesTest.java
+
+Where org/apache/pdfbox/pdmodel/graphics/optionalcontent is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel.graphics.optionalcontent → org/apache/pdfbox/pdmodel/graphics/optionalcontent
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDOptionalContentPropertiesTest.java

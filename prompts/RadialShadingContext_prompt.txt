@@ -1,0 +1,408 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.graphics.shading.RadialShadingContext
+PACKAGE: org.apache.pdfbox.pdmodel.graphics.shading
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [COMPLEX] RadialShadingContext(PDShadingType3 shading,ColorModel colorModel,AffineTransform xform,Matrix matrix,Rectangle deviceBounds)
+│  Kind: Public Constructor
+│  Complexity: 4 | LOC: 49 | Params: 5
+│  Body:
+    public RadialShadingContext(PDShadingType3 shading, ColorModel colorModel,
+                                AffineTransform xform, Matrix matrix, Rectangle deviceBounds)
+                                throws IOException
+    {
+        super(shading, colorModel, xform, matrix);
+        this.radialShadingType = shading;
+        coords = shading.getCoords().toFloatArray();
+
+        // domain values
+        if (this.radialShadingType.getDomain() != null)
+        {
+            domain = shading.getDomain().toFloatArray();
+        }
+        else
+        {
+            // set default values
+            domain = new float[] { 0, 1 };
+        }
+
+        // extend values
+        COSArray extendValues = shading.getExtend();
+        if (extendValues != null)
+        {
+            extend = new boolean[2];
+            extend[0] = ((COSBoolean) extendValues.getObject(0)).getValue();
+            extend[1] = ((COSBoolean) extendValues.getObject(1)).getValue();
+        }
+        else
+        {
+            // set default values
+            extend = new boolean[] { false, false };
+        }
+        // calculate some constants to be used in getRaster
+        x1x0 = coords[3] - coords[0];
+        y1y0 = coords[4] - coords[1];
+        r1r0 = coords[5] - coords[2];
+        r0pow2 = Math.pow(coords[2], 2);
+        denom = Math.pow(x1x0, 2) + Math.pow(y1y0, 2) - Math.pow(r1r0, 2);
+        d1d0 = domain[1] - domain[0];
+
+        try
+        {
+            // get inverse transform to be independent of current user / device space 
+            // when handling actual pixels in getRaster()
+            rat = matrix.createAffineTransform().createInverse();
+            rat.concatenate(xform.createInverse());
+        }
+        catch (NoninvertibleTransformException ex)
+        {
+            LOG.error(ex.getMessage() + ", matrix: " + matrix, ex);
+            rat = new AffineTransform();
+        }
+
+        // shading space -> device space
+        AffineTransform shadingToDevice = (AffineTransform)xform.clone();
+        shadingToDevice.concatenate(matrix.createAffineTransform());
+
+        // worst case for the number of steps is opposite diagonal corners, so use that
+        double dist = Math.sqrt(Math.pow(deviceBounds.getMaxX() - deviceBounds.getMinX(), 2) +
+                                Math.pow(deviceBounds.getMaxY() - deviceBounds.getMinY(), 2));
+        factor = (int) Math.ceil(dist);
+
+        // build the color table for the given number of steps
+        colorTable = calcColorTable();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void dispose()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 0
+│  Body:
+    public void dispose()
+    {
+        super.dispose();
+        radialShadingType = null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float[] getCoords()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float[] getCoords()
+    {
+        return coords;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float[] getDomain()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float[] getDomain()
+    {
+        return domain;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean[] getExtend()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean[] getExtend()
+    {
+        return extend;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDFunction getFunction()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDFunction getFunction() throws IOException
+    {
+        return radialShadingType.getFunction();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] Raster getRaster(int x,int y,int w,int h)
+│  Kind: Public Method
+│  Complexity: 19 | LOC: 121 | Params: 4
+│  Body:
+    public Raster getRaster(int x, int y, int w, int h)
+    {
+        // create writable raster
+        WritableRaster raster = getColorModel().createCompatibleWritableRaster(w, h);
+        float inputValue = -1;
+        boolean useBackground;
+        int[] data = new int[w * h * 4];
+        float[] values = new float[2];
+        for (int j = 0; j < h; j++)
+        {
+            for (int i = 0; i < w; i++)
+            {
+                values[0] = x + i;
+                values[1] = y + j;
+                rat.transform(values, 0, values, 0, 1);
+                useBackground = false;
+                float[] inputValues = calculateInputValues(values[0], values[1]);
+                if (Float.isNaN(inputValues[0]) && Float.isNaN(inputValues[1]))
+                {
+                    if (getBackground() == null)
+                    {
+                        continue;
+                    }
+                    useBackground = true;
+                }
+                else
+                {
+                    // choose 1 of the 2 values
+                    if (inputValues[0] >= 0 && inputValues[0] <= 1)
+                    {
+                        // both values are in the range -> choose the larger one
+                        if (inputValues[1] >= 0 && inputValues[1] <= 1)
+                        {
+                            inputValue = Math.max(inputValues[0], inputValues[1]);
+                        }
+                        // first value is in the range, the second not -> choose first value
+                        else
+                        {
+                            inputValue = inputValues[0];
+                        }
+                    }
+                    else
+                    {
+                        // first value is not in the range, 
+                        // but the second -> choose second value
+                        if (inputValues[1] >= 0 && inputValues[1] <= 1)
+                        {
+                            inputValue = inputValues[1];
+                        }
+                        // both are not in the range
+                        else
+                        {
+                            if (extend[0] && extend[1])
+                            {
+                                inputValue = Math.max(inputValues[0], inputValues[1]);
+                            }
+                            else if (extend[0])
+                            {
+                                inputValue = inputValues[0];
+                            }
+                            else if (extend[1])
+                            {
+                                inputValue = inputValues[1];
+                            }
+                            else if (getBackground() != null)
+                            {
+                                useBackground = true;
+                            }
+                            else
+                            {
+                                continue;
+                            }
+                        }
+                    }
+                    // input value is out of range
+                    if (inputValue > 1)
+                    {
+                        // extend shading if extend[1] is true and nonzero radius
+                        if (extend[1] && coords[5] > 0)
+                        {
+                            inputValue = 1;
+                        }
+                        else
+                        {
+                            if (getBackground() == null)
+                            {
+                                continue;
+                            }
+                            useBackground = true;
+                        }
+                    }
+                    // input value is out of range
+                    else if (inputValue < 0)
+                    {
+                        // extend shading if extend[0] is true and nonzero radius
+                        if (extend[0] && coords[2] > 0)
+                        {
+                            inputValue = 0;
+                        }
+                        else
+                        {
+                            if (getBackground() == null)
+                            {
+                                continue;
+                            }
+                            useBackground = true;
+                        }
+                    }
+                }
+                int value;
+                if (useBackground)
+                {
+                    // use the given background color values
+                    value = getRgbBackground();
+                }
+                else
+                {
+                    int key = (int) (inputValue * factor);
+                    value = colorTable[key];
+                }
+                int index = (j * w + i) * 4;
+                data[index] = value & 255;
+                value >>= 8;
+                data[index + 1] = value & 255;
+                value >>= 8;
+                data[index + 2] = value & 255;
+                data[index + 3] = 255;
+            }
+        }
+        raster.setPixels(0, 0, w, h, data);
+        return raster;
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.graphics.shading.RadialShadingContext in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/graphics/shading/RadialShadingContextTest.java
+
+Where org/apache/pdfbox/pdmodel/graphics/shading is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel.graphics.shading → org/apache/pdfbox/pdmodel/graphics/shading
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly RadialShadingContextTest.java

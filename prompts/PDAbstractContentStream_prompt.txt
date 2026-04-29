@@ -1,0 +1,1300 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.PDAbstractContentStream
+PACKAGE: org.apache.pdfbox.pdmodel
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] void fillAndStroke()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public void fillAndStroke() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: fillAndStroke is not allowed within a text block.");
+        }
+        writeOperator(OperatorName.FILL_NON_ZERO_AND_STROKE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void stroke()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public void stroke() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: stroke is not allowed within a text block.");
+        }
+        writeOperator(OperatorName.STROKE_PATH);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void fill()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public void fill() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: fill is not allowed within a text block.");
+        }
+        writeOperator(OperatorName.FILL_NON_ZERO);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLineDashPattern(float[] pattern,float phase)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 11 | Params: 2
+│  Body:
+    public void setLineDashPattern(float[] pattern, float phase) throws IOException
+    {
+        write("[");
+        for (float value : pattern)
+        {
+            writeOperand(value);
+        }
+        write("] ");
+        writeOperand(phase);
+        writeOperator(OperatorName.SET_LINE_DASHPATTERN);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLineWidth(float lineWidth)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setLineWidth(float lineWidth) throws IOException
+    {
+        writeOperand(lineWidth);
+        writeOperator(OperatorName.SET_LINE_WIDTH);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void addRect(float x,float y,float width,float height)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 12 | Params: 4
+│  Body:
+    public void addRect(float x, float y, float width, float height) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: addRect is not allowed within a text block.");
+        }
+        writeOperand(x);
+        writeOperand(y);
+        writeOperand(width);
+        writeOperand(height);
+        writeOperator(OperatorName.APPEND_RECT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void newLineAtOffset(float tx,float ty)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 2
+│  Body:
+    public void newLineAtOffset(float tx, float ty) throws IOException
+    {
+        if (!inTextMode)
+        {
+            throw new IllegalStateException("Error: must call beginText() before newLineAtOffset()");
+        }
+        writeOperand(tx);
+        writeOperand(ty);
+        writeOperator(OperatorName.MOVE_TEXT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void showText(String text)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void showText(String text) throws IOException
+    {
+        showTextInternal(text);
+        write(" ");
+        writeOperator(OperatorName.SHOW_TEXT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setGraphicsStateParameters(PDExtendedGraphicsState state)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setGraphicsStateParameters(PDExtendedGraphicsState state) throws IOException
+    {
+        writeOperand(resources.add(state));
+        writeOperator(OperatorName.SET_GRAPHICS_STATE_PARAMS);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void drawForm(PDFormXObject form)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public void drawForm(PDFormXObject form) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: drawForm is not allowed within a text block.");
+        }
+
+        writeOperand(resources.add(form));
+        writeOperator(OperatorName.DRAW_OBJECT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setNonStrokingColor(PDColor color)
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 29 | Params: 1
+│  Body:
+    public void setNonStrokingColor(PDColor color) throws IOException
+    {
+        if (nonStrokingColorSpaceStack.isEmpty() ||
+            nonStrokingColorSpaceStack.peek() != color.getColorSpace())
+        {
+            writeOperand(getName(color.getColorSpace()));
+            writeOperator(OperatorName.NON_STROKING_COLORSPACE);
+            setNonStrokingColorSpaceStack(color.getColorSpace());
+        }
+
+        for (float value : color.getComponents())
+        {
+            writeOperand(value);
+        }
+
+        if (color.getColorSpace() instanceof PDPattern)
+        {
+            writeOperand(color.getPatternName());
+        }
+
+        if (color.getColorSpace() instanceof PDPattern ||
+            color.getColorSpace() instanceof PDSeparation ||
+            color.getColorSpace() instanceof PDDeviceN ||
+            color.getColorSpace() instanceof PDICCBased)
+        {
+            writeOperator(OperatorName.NON_STROKING_COLOR_N);
+        }
+        else
+        {
+            writeOperator(OperatorName.NON_STROKING_COLOR);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void moveTo(float x,float y)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 2
+│  Body:
+    public void moveTo(float x, float y) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: moveTo is not allowed within a text block.");
+        }
+        writeOperand(x);
+        writeOperand(y);
+        writeOperator(OperatorName.MOVE_TO);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void curveTo(float x1,float y1,float x2,float y2,float x3,float y3)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 14 | Params: 6
+│  Body:
+    public void curveTo(float x1, float y1, float x2, float y2, float x3, float y3) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: curveTo is not allowed within a text block.");
+        }
+        writeOperand(x1);
+        writeOperand(y1);
+        writeOperand(x2);
+        writeOperand(y2);
+        writeOperand(x3);
+        writeOperand(y3);
+        writeOperator(OperatorName.CURVE_TO);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void lineTo(float x,float y)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 2
+│  Body:
+    public void lineTo(float x, float y) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: lineTo is not allowed within a text block.");
+        }
+        writeOperand(x);
+        writeOperand(y);
+        writeOperator(OperatorName.LINE_TO);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void saveGraphicsState()
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 20 | Params: 0
+│  Body:
+    public void saveGraphicsState() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: Saving the graphics state is not allowed within text objects.");
+        }
+
+        if (!fontStack.isEmpty())
+        {
+            fontStack.push(fontStack.peek());
+        }
+        if (!strokingColorSpaceStack.isEmpty())
+        {
+            strokingColorSpaceStack.push(strokingColorSpaceStack.peek());
+        }
+        if (!nonStrokingColorSpaceStack.isEmpty())
+        {
+            nonStrokingColorSpaceStack.push(nonStrokingColorSpaceStack.peek());
+        }
+        writeOperator(OperatorName.SAVE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void transform(Matrix matrix)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public void transform(Matrix matrix) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: Modifying the current transformation matrix is not allowed within text objects.");
+        }
+
+        writeAffineTransform(matrix.createAffineTransform());
+        writeOperator(OperatorName.CONCAT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void restoreGraphicsState()
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 20 | Params: 0
+│  Body:
+    public void restoreGraphicsState() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: Restoring the graphics state is not allowed within text objects.");
+        }
+
+        if (!fontStack.isEmpty())
+        {
+            fontStack.pop();
+        }
+        if (!strokingColorSpaceStack.isEmpty())
+        {
+            strokingColorSpaceStack.pop();
+        }
+        if (!nonStrokingColorSpaceStack.isEmpty())
+        {
+            nonStrokingColorSpaceStack.pop();
+        }
+        writeOperator(OperatorName.RESTORE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void beginText()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 0
+│  Body:
+    public void beginText() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: Nested beginText() calls are not allowed.");
+        }
+        writeOperator(OperatorName.BEGIN_TEXT);
+        inTextMode = true;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void setFont(PDFont font,float fontSize)
+│  Kind: Public Method
+│  Complexity: 8 | LOC: 49 | Params: 2
+│  Body:
+    public void setFont(PDFont font, float fontSize) throws IOException
+    {
+        if (fontStack.isEmpty())
+        {
+            fontStack.add(font);
+        }
+        else
+        {
+            fontStack.pop();
+            fontStack.push(font);
+        }
+
+        // keep track of fonts which are configured for subsetting
+        if (font.willBeSubset())
+        {
+            if (document != null)
+            {
+                document.getFontsToSubset().add(font);
+            }
+            else
+            {
+                LOG.warn("Using the subsetted font '" + font.getName() +
+                        "' without a PDDocument context; call subset() before saving");
+            }
+        }
+        else if (!font.isEmbedded() && !font.isStandard14())
+        {
+            LOG.warn("attempting to use font '" + font.getName() + "' that isn't embedded");
+        }
+
+        // complex text layout
+        if (font instanceof PDType0Font)
+        {
+            PDType0Font type0Font = (PDType0Font) font;
+            GsubData gsubData = type0Font.getGsubData();
+            if (gsubData != GsubData.NO_DATA_FOUND)
+            {
+                GsubWorker gsubWorker = gsubWorkerFactory.getGsubWorker(type0Font.getCmapLookup(),
+                        gsubData);
+                gsubWorkers.put((PDType0Font) font, gsubWorker);
+            }
+            else
+            {
+                if (LOG.isDebugEnabled())
+                {
+                    LOG.debug("No GSUB data found in font" + font.getName());
+                }
+            }
+        }
+
+        writeOperand(resources.add(font));
+        writeOperand(fontSize);
+        writeOperator(OperatorName.SET_FONT_AND_SIZE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void endText()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 0
+│  Body:
+    public void endText() throws IOException
+    {
+        if (!inTextMode)
+        {
+            throw new IllegalStateException("Error: You must call beginText() before calling endText.");
+        }
+        writeOperator(OperatorName.END_TEXT);
+        inTextMode = false;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void closePath()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public void closePath() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: closePath is not allowed within a text block.");
+        }
+        writeOperator(OperatorName.CLOSE_PATH);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setStrokingColor(PDColor color)
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 29 | Params: 1
+│  Body:
+    public void setStrokingColor(PDColor color) throws IOException
+    {
+        if (strokingColorSpaceStack.isEmpty() ||
+            strokingColorSpaceStack.peek() != color.getColorSpace())
+        {
+            writeOperand(getName(color.getColorSpace()));
+            writeOperator(OperatorName.STROKING_COLORSPACE);
+            setStrokingColorSpaceStack(color.getColorSpace());
+        }
+
+        for (float value : color.getComponents())
+        {
+            writeOperand(value);
+        }
+
+        if (color.getColorSpace() instanceof PDPattern)
+        {
+            writeOperand(color.getPatternName());
+        }
+
+        if (color.getColorSpace() instanceof PDPattern ||
+            color.getColorSpace() instanceof PDSeparation ||
+            color.getColorSpace() instanceof PDDeviceN ||
+            color.getColorSpace() instanceof PDICCBased)
+        {
+            writeOperator(OperatorName.STROKING_COLOR_N);
+        }
+        else
+        {
+            writeOperator(OperatorName.STROKING_COLOR);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLineCapStyle(int lineCapStyle)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 12 | Params: 1
+│  Body:
+    public void setLineCapStyle(int lineCapStyle) throws IOException
+    {
+        if (lineCapStyle >= 0 && lineCapStyle <= 2)
+        {
+            writeOperand(lineCapStyle);
+            writeOperator(OperatorName.SET_LINE_CAPSTYLE);
+        }
+        else
+        {
+            throw new IllegalArgumentException("Error: unknown value for line cap style");
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLineJoinStyle(int lineJoinStyle)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 12 | Params: 1
+│  Body:
+    public void setLineJoinStyle(int lineJoinStyle) throws IOException
+    {
+        if (lineJoinStyle >= 0 && lineJoinStyle <= 2)
+        {
+            writeOperand(lineJoinStyle);
+            writeOperator(OperatorName.SET_LINE_JOINSTYLE);
+        }
+        else
+        {
+            throw new IllegalArgumentException("Error: unknown value for line join style");
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setMiterLimit(float miterLimit)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public void setMiterLimit(float miterLimit) throws IOException
+    {
+        if (miterLimit <= 0.0)
+        {
+            throw new IllegalArgumentException("A miter limit <= 0 is invalid and will not render in Acrobat Reader");
+        }
+        writeOperand(miterLimit);
+        writeOperator(OperatorName.SET_LINE_MITERLIMIT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void clip()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 0
+│  Body:
+    public void clip() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: clip is not allowed within a text block.");
+        }
+        writeOperator(OperatorName.CLIP_NON_ZERO);
+        
+        // end path without filling or stroking
+        writeOperator(OperatorName.ENDPATH);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void addComment(String comment)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 1
+│  Body:
+    public void addComment(String comment) throws IOException
+    {
+        if (comment.indexOf('\n') >= 0 || comment.indexOf('\r') >= 0)
+        {
+            throw new IllegalArgumentException("comment should not include a newline");
+        }
+        outputStream.write('%');
+        outputStream.write(comment.getBytes(StandardCharsets.US_ASCII));
+        outputStream.write('\n');
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void beginMarkedContent(COSName tag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void beginMarkedContent(COSName tag) throws IOException
+    {
+        writeOperand(tag);
+        writeOperator(OperatorName.BEGIN_MARKED_CONTENT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void beginMarkedContent(COSName tag,int mcid)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 2
+│  Body:
+    public void beginMarkedContent(COSName tag, int mcid) throws IOException
+    {
+        if (mcid < 0)
+        {
+            throw new IllegalArgumentException("mcid should not be negative");
+        }
+        writeOperand(tag);
+        write("<</MCID " + mcid + ">> ");
+        writeOperator(OperatorName.BEGIN_MARKED_CONTENT_SEQ);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void beginMarkedContent(COSName tag,PDPropertyList propertyList)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 14 | Params: 2
+│  Body:
+    public void beginMarkedContent(COSName tag, PDPropertyList propertyList) throws IOException
+    {
+        writeOperand(tag);
+
+        COSDictionary dict = propertyList.getCOSObject();
+        if (dict.getInt(COSName.MCID) > -1 && dict.size() == 1)
+        {
+            // PDFBOX-5890: use simplified notation if there's only an MCID
+            write("<</MCID " + dict.getInt(COSName.MCID) + ">> ");
+        }
+        else
+        {
+            writeOperand(resources.add(propertyList));
+        }
+
+        writeOperator(OperatorName.BEGIN_MARKED_CONTENT_SEQ);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void clipEvenOdd()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 0
+│  Body:
+    public void clipEvenOdd() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: clipEvenOdd is not allowed within a text block.");
+        }
+        writeOperator(OperatorName.CLIP_EVEN_ODD);
+        
+        // end path without filling or stroking
+        writeOperator(OperatorName.ENDPATH);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void close()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 0
+│  Body:
+    public void close() throws IOException
+    {
+        if (inTextMode)
+        {
+            LOG.warn("You did not call endText(), some viewers won't display your text");
+        }
+        outputStream.close();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void closeAndFillAndStroke()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public void closeAndFillAndStroke() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: closeAndFillAndStroke is not allowed within a text block.");
+        }
+        writeOperator(OperatorName.CLOSE_FILL_NON_ZERO_AND_STROKE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void closeAndFillAndStrokeEvenOdd()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public void closeAndFillAndStrokeEvenOdd() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: closeAndFillAndStrokeEvenOdd is not allowed within a text block.");
+        }
+        writeOperator(OperatorName.CLOSE_FILL_EVEN_ODD_AND_STROKE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void closeAndStroke()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public void closeAndStroke() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: closeAndStroke is not allowed within a text block.");
+        }
+        writeOperator(OperatorName.CLOSE_AND_STROKE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void curveTo1(float x1,float y1,float x3,float y3)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 12 | Params: 4
+│  Body:
+    public void curveTo1(float x1, float y1, float x3, float y3) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: curveTo1 is not allowed within a text block.");
+        }
+        writeOperand(x1);
+        writeOperand(y1);
+        writeOperand(x3);
+        writeOperand(y3);
+        writeOperator(OperatorName.CURVE_TO_REPLICATE_FINAL_POINT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void curveTo2(float x2,float y2,float x3,float y3)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 12 | Params: 4
+│  Body:
+    public void curveTo2(float x2, float y2, float x3, float y3) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: curveTo2 is not allowed within a text block.");
+        }
+        writeOperand(x2);
+        writeOperand(y2);
+        writeOperand(x3);
+        writeOperand(y3);
+        writeOperator(OperatorName.CURVE_TO_REPLICATE_INITIAL_POINT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawImage(PDImageXObject image,float x,float y)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 3
+│  Body:
+    public void drawImage(PDImageXObject image, float x, float y) throws IOException
+    {
+        drawImage(image, x, y, image.getWidth(), image.getHeight());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void drawImage(PDImageXObject image,float x,float y,float width,float height)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 13 | Params: 5
+│  Body:
+    public void drawImage(PDImageXObject image, float x, float y, float width, float height) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: drawImage is not allowed within a text block.");
+        }
+
+        saveGraphicsState();
+
+        AffineTransform transform = new AffineTransform(width, 0, 0, height, x, y);
+        transform(new Matrix(transform));
+
+        writeOperand(resources.add(image));
+        writeOperator(OperatorName.DRAW_OBJECT);
+
+        restoreGraphicsState();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void drawImage(PDImageXObject image,Matrix matrix)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 13 | Params: 2
+│  Body:
+    public void drawImage(PDImageXObject image, Matrix matrix) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: drawImage is not allowed within a text block.");
+        }
+
+        saveGraphicsState();
+
+        AffineTransform transform = matrix.createAffineTransform();
+        transform(new Matrix(transform));
+
+        writeOperand(resources.add(image));
+        writeOperator(OperatorName.DRAW_OBJECT);
+
+        restoreGraphicsState();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawImage(PDInlineImage inlineImage,float x,float y)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 3
+│  Body:
+    public void drawImage(PDInlineImage inlineImage, float x, float y) throws IOException
+    {
+        drawImage(inlineImage, x, y, inlineImage.getWidth(), inlineImage.getHeight());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void drawImage(PDInlineImage inlineImage,float x,float y,float width,float height)
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 43 | Params: 5
+│  Body:
+    public void drawImage(PDInlineImage inlineImage, float x, float y, float width, float height) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: drawImage is not allowed within a text block.");
+        }
+
+        saveGraphicsState();
+        transform(new Matrix(width, 0, 0, height, x, y));
+
+        // create the image dictionary
+        StringBuilder sb = new StringBuilder();
+        sb.append(OperatorName.BEGIN_INLINE_IMAGE);
+
+        sb.append("\n /W ");
+        sb.append(inlineImage.getWidth());
+
+        sb.append("\n /H ");
+        sb.append(inlineImage.getHeight());
+
+        sb.append("\n /CS ");
+        sb.append('/');
+        sb.append(inlineImage.getColorSpace().getName());
+
+        COSArray decodeArray = inlineImage.getDecode();
+        if (decodeArray != null && decodeArray.size() > 0)
+        {
+            sb.append("\n /D ");
+            sb.append('[');
+            for (COSBase base : decodeArray)
+            {
+                sb.append(((COSNumber) base).intValue());
+                sb.append(' ');
+            }
+            sb.append(']');
+        }
+
+        if (inlineImage.isStencil())
+        {
+            sb.append("\n /IM true");
+        }
+
+        sb.append("\n /BPC ");
+        sb.append(inlineImage.getBitsPerComponent());
+
+        // image dictionary
+        write(sb.toString());
+        writeLine();
+
+        // binary data
+        writeOperator(OperatorName.BEGIN_INLINE_IMAGE_DATA);
+        writeBytes(inlineImage.getData());
+        writeLine();
+        writeOperator(OperatorName.END_INLINE_IMAGE);
+
+        restoreGraphicsState();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void endMarkedContent()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public void endMarkedContent() throws IOException
+    {
+        writeOperator(OperatorName.END_MARKED_CONTENT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void fillAndStrokeEvenOdd()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public void fillAndStrokeEvenOdd() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: fillAndStrokeEvenOdd is not allowed within a text block.");
+        }
+        writeOperator(OperatorName.FILL_EVEN_ODD_AND_STROKE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void fillEvenOdd()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public void fillEvenOdd() throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: fillEvenOdd is not allowed within a text block.");
+        }
+        writeOperator(OperatorName.FILL_EVEN_ODD);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void newLine()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public void newLine() throws IOException
+    {
+        if (!inTextMode)
+        {
+            throw new IllegalStateException("Must call beginText() before newLine()");
+        }
+        writeOperator(OperatorName.NEXT_LINE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setCharacterSpacing(float spacing)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setCharacterSpacing(float spacing) throws IOException
+    {
+        writeOperand(spacing);
+        writeOperator(OperatorName.SET_CHAR_SPACING);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setHorizontalScaling(float scale)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setHorizontalScaling(float scale) throws IOException
+    {
+        writeOperand(scale);
+        writeOperator(OperatorName.SET_TEXT_HORIZONTAL_SCALING);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLeading(float leading)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setLeading(float leading) throws IOException
+    {
+        writeOperand(leading);
+        writeOperator(OperatorName.SET_TEXT_LEADING);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setMarkedContentPoint(COSName tag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setMarkedContentPoint(COSName tag) throws IOException
+    {
+        writeOperand(tag);
+        writeOperator(OperatorName.MARKED_CONTENT_POINT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setMarkedContentPointWithProperties(COSName tag,PDPropertyList propertyList)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 2
+│  Body:
+    public void setMarkedContentPointWithProperties(COSName tag, PDPropertyList propertyList) throws IOException
+    {
+        writeOperand(tag);
+        writeOperand(resources.add(propertyList));
+        writeOperator(OperatorName.MARKED_CONTENT_POINT_WITH_PROPS);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setNonStrokingColor(Color color)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 7 | Params: 1
+│  Body:
+    public void setNonStrokingColor(Color color) throws IOException
+    {
+        float[] components = new float[] {
+                color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f };
+        PDColor pdColor = new PDColor(components, PDDeviceRGB.INSTANCE);
+        setNonStrokingColor(pdColor);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setNonStrokingColor(float r,float g,float b)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 13 | Params: 3
+│  Body:
+    public void setNonStrokingColor(float r, float g, float b) throws IOException
+    {
+        if (isOutsideOneInterval(r) || isOutsideOneInterval(g) || isOutsideOneInterval(b))
+        {
+            throw new IllegalArgumentException("Parameters must be within 0..1, but are "
+                    + String.format("(%.2f,%.2f,%.2f)", r, g, b));
+        }
+        writeOperand(r);
+        writeOperand(g);
+        writeOperand(b);
+        writeOperator(OperatorName.NON_STROKING_RGB);
+        setNonStrokingColorSpaceStack(PDDeviceRGB.INSTANCE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setNonStrokingColor(float c,float m,float y,float k)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 14 | Params: 4
+│  Body:
+    public void setNonStrokingColor(float c, float m, float y, float k) throws IOException
+    {
+        if (isOutsideOneInterval(c) || isOutsideOneInterval(m) || isOutsideOneInterval(y) || isOutsideOneInterval(k))
+        {
+            throw new IllegalArgumentException("Parameters must be within 0..1, but are "
+                    + String.format("(%.2f,%.2f,%.2f,%.2f)", c, m, y, k));
+        }
+        writeOperand(c);
+        writeOperand(m);
+        writeOperand(y);
+        writeOperand(k);
+        writeOperator(OperatorName.NON_STROKING_CMYK);
+        setNonStrokingColorSpaceStack(PDDeviceCMYK.INSTANCE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setNonStrokingColor(float g)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 1
+│  Body:
+    public void setNonStrokingColor(float g) throws IOException
+    {
+        if (isOutsideOneInterval(g))
+        {
+            throw new IllegalArgumentException("Parameter must be within 0..1, but is " + g);
+        }
+        writeOperand(g);
+        writeOperator(OperatorName.NON_STROKING_GRAY);
+        setNonStrokingColorSpaceStack(PDDeviceGray.INSTANCE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setRenderingMode(RenderingMode rm)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setRenderingMode(RenderingMode rm) throws IOException
+    {
+        writeOperand(rm.intValue());
+        writeOperator(OperatorName.SET_TEXT_RENDERINGMODE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setStrokingColor(Color color)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 7 | Params: 1
+│  Body:
+    public void setStrokingColor(Color color) throws IOException
+    {
+        float[] components = new float[] {
+                color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f };
+        PDColor pdColor = new PDColor(components, PDDeviceRGB.INSTANCE);
+        setStrokingColor(pdColor);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setStrokingColor(float r,float g,float b)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 13 | Params: 3
+│  Body:
+    public void setStrokingColor(float r, float g, float b) throws IOException
+    {
+        if (isOutsideOneInterval(r) || isOutsideOneInterval(g) || isOutsideOneInterval(b))
+        {
+            throw new IllegalArgumentException("Parameters must be within 0..1, but are "
+                    + String.format("(%.2f,%.2f,%.2f)", r, g, b));
+        }
+        writeOperand(r);
+        writeOperand(g);
+        writeOperand(b);
+        writeOperator(OperatorName.STROKING_COLOR_RGB);
+        setStrokingColorSpaceStack(PDDeviceRGB.INSTANCE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setStrokingColor(float c,float m,float y,float k)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 14 | Params: 4
+│  Body:
+    public void setStrokingColor(float c, float m, float y, float k) throws IOException
+    {
+        if (isOutsideOneInterval(c) || isOutsideOneInterval(m) || isOutsideOneInterval(y) || isOutsideOneInterval(k))
+        {
+            throw new IllegalArgumentException("Parameters must be within 0..1, but are "
+                    + String.format("(%.2f,%.2f,%.2f,%.2f)", c, m, y, k));
+        }
+        writeOperand(c);
+        writeOperand(m);
+        writeOperand(y);
+        writeOperand(k);
+        writeOperator(OperatorName.STROKING_COLOR_CMYK);
+        setStrokingColorSpaceStack(PDDeviceCMYK.INSTANCE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setStrokingColor(float g)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 1
+│  Body:
+    public void setStrokingColor(float g) throws IOException
+    {
+        if (isOutsideOneInterval(g))
+        {
+            throw new IllegalArgumentException("Parameter must be within 0..1, but is " + g);
+        }
+        writeOperand(g);
+        writeOperator(OperatorName.STROKING_COLOR_GRAY);
+        setStrokingColorSpaceStack(PDDeviceGray.INSTANCE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextMatrix(Matrix matrix)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public void setTextMatrix(Matrix matrix) throws IOException
+    {
+        if (!inTextMode)
+        {
+            throw new IllegalStateException("Error: must call beginText() before setTextMatrix");
+        }
+        writeAffineTransform(matrix.createAffineTransform());
+        writeOperator(OperatorName.SET_MATRIX);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextRise(float rise)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setTextRise(float rise) throws IOException
+    {
+        writeOperand(rise);
+        writeOperator(OperatorName.SET_TEXT_RISE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setWordSpacing(float spacing)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setWordSpacing(float spacing) throws IOException
+    {
+        writeOperand(spacing);
+        writeOperator(OperatorName.SET_WORD_SPACING);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void shadingFill(PDShading shading)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public void shadingFill(PDShading shading) throws IOException
+    {
+        if (inTextMode)
+        {
+            throw new IllegalStateException("Error: shadingFill is not allowed within a text block.");
+        }
+
+        writeOperand(resources.add(shading));
+        writeOperator(OperatorName.SHADING_FILL);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void showTextWithPositioning(Object[] textWithPositioningArray)
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 21 | Params: 1
+│  Body:
+    public void showTextWithPositioning(Object[] textWithPositioningArray) throws IOException
+    {
+        write("[");
+        for (Object obj : textWithPositioningArray)
+        {
+            if (obj instanceof String)
+            {
+                showTextInternal((String) obj);
+            }
+            else if (obj instanceof Float)
+            {
+                writeOperand((Float) obj);
+            }
+            else
+            {
+                throw new IllegalArgumentException("Argument must consist of array of Float and String types");
+            }
+        }
+        write("] ");
+        writeOperator(OperatorName.SHOW_TEXT_ADJUSTED);
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.PDAbstractContentStream in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/PDAbstractContentStreamTest.java
+
+Where org/apache/pdfbox/pdmodel is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel → org/apache/pdfbox/pdmodel
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDAbstractContentStreamTest.java

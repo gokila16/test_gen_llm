@@ -1,0 +1,642 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.fdf.FDFAnnotation
+PACKAGE: org.apache.pdfbox.pdmodel.fdf
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] FDFAnnotation()
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public FDFAnnotation()
+    {
+        annot = new COSDictionary();
+        annot.setItem(COSName.TYPE, COSName.ANNOT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] FDFAnnotation(COSDictionary a)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public FDFAnnotation(COSDictionary a)
+    {
+        annot = a;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] FDFAnnotation(Element element)
+│  Kind: Public Constructor
+│  Complexity: 34 | LOC: 171 | Params: 1
+│  Body:
+    public FDFAnnotation(Element element) throws IOException
+    {
+        this();
+
+        String page = element.getAttribute("page");
+        if (page == null || page.isEmpty())
+        {
+            throw new IOException("Error: missing required attribute 'page'");
+        }
+        setPage(Integer.parseInt(page));
+
+        String color = element.getAttribute("color");
+        if (color != null && color.length() == 7 && color.charAt(0) == '#')
+        {
+            int colorValue = Integer.parseInt(color.substring(1, 7), 16);
+            setColor(new Color(colorValue));
+        }
+
+        setDate(element.getAttribute("date"));
+
+        String flags = element.getAttribute("flags");
+        if (flags != null)
+        {
+            String[] flagTokens = flags.split(",");
+            for (String flagToken : flagTokens)
+            {
+                switch (flagToken)
+                {
+                    case "invisible":
+                        setInvisible(true);
+                        break;
+                    case "hidden":
+                        setHidden(true);
+                        break;
+                    case "print":
+                        setPrinted(true);
+                        break;
+                    case "nozoom":
+                        setNoZoom(true);
+                        break;
+                    case "norotate":
+                        setNoRotate(true);
+                        break;
+                    case "noview":
+                        setNoView(true);
+                        break;
+                    case "readonly":
+                        setReadOnly(true);
+                        break;
+                    case "locked":
+                        setLocked(true);
+                        break;
+                    case "togglenoview":
+                        setToggleNoView(true);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        setName(element.getAttribute("name"));
+
+        String rect = element.getAttribute("rect");
+        if (rect == null)
+        {
+            throw new IOException("Error: missing attribute 'rect'");
+        }
+        String[] rectValues = rect.split(",");
+        if (rectValues.length != 4)
+        {
+            throw new IOException("Error: wrong amount of numbers in attribute 'rect'");
+        }
+        float[] values = new float[4];
+        for (int i = 0; i < 4; i++)
+        {
+            values[i] = Float.parseFloat(rectValues[i]);
+        }
+        COSArray array = new COSArray();
+        array.setFloatArray(values);
+        setRectangle(new PDRectangle(array));
+
+        setTitle(element.getAttribute("title"));
+
+        /*
+         * Set the markup annotation attributes
+         */
+        setCreationDate(DateConverter.toCalendar(element.getAttribute("creationdate")));
+        String opac = element.getAttribute("opacity");
+        if (opac != null && !opac.isEmpty())
+        {
+            setOpacity(Float.parseFloat(opac));
+        }
+        setSubject(element.getAttribute("subject"));
+
+        String intent = element.getAttribute("intent");
+        if (intent.isEmpty())
+        {
+            // not conforming to spec, but qoppa produces it and Adobe accepts it
+            intent = element.getAttribute("IT");
+        }
+        if (!intent.isEmpty())
+        {
+            setIntent(intent);
+        }
+
+        XPath xpath = XPathFactory.newInstance().newXPath();
+        try
+        {
+            setContents(xpath.evaluate("contents[1]", element));
+        }
+        catch (XPathExpressionException e)
+        {
+            LOG.debug("Error while evaluating XPath expression for richtext contents", e);
+        }
+
+        try
+        {
+            Node richContents = (Node) xpath.evaluate("contents-richtext[1]", element,
+                    XPathConstants.NODE);
+            if (richContents != null)
+            {
+                setRichContents(richContentsToString(richContents, true));
+                setContents(richContents.getTextContent().trim());
+            }
+        }
+        catch (XPathExpressionException e)
+        {
+            LOG.debug("Error while evaluating XPath expression for richtext contents", e);
+        }
+
+        PDBorderStyleDictionary borderStyle = new PDBorderStyleDictionary();
+        String width = element.getAttribute("width");
+        if (width != null && !width.isEmpty())
+        {
+            borderStyle.setWidth(Float.parseFloat(width));
+        }
+        if (borderStyle.getWidth() > 0)
+        {
+            String style = element.getAttribute("style");
+            if (style != null && !style.isEmpty())
+            {
+                switch (style)
+                {
+                    case "dash":
+                        borderStyle.setStyle(PDBorderStyleDictionary.STYLE_DASHED);
+                        break;
+                    case "bevelled":
+                        borderStyle.setStyle(PDBorderStyleDictionary.STYLE_BEVELED);
+                        break;
+                    case "inset":
+                        borderStyle.setStyle(PDBorderStyleDictionary.STYLE_INSET);
+                        break;
+                    case "underline":
+                        borderStyle.setStyle(PDBorderStyleDictionary.STYLE_SOLID);
+                        break;
+                    case "cloudy":
+                        borderStyle.setStyle(PDBorderStyleDictionary.STYLE_SOLID);
+                        PDBorderEffectDictionary borderEffect = new PDBorderEffectDictionary();
+                        borderEffect.setStyle(PDBorderEffectDictionary.STYLE_CLOUDY);
+                        String intensity = element.getAttribute("intensity");
+                        if (intensity != null && !intensity.isEmpty())
+                        {
+                            borderEffect.setIntensity(Float.parseFloat(element
+                                    .getAttribute("intensity")));
+                        }
+                        setBorderEffect(borderEffect);
+                        break;
+                    default:
+                        borderStyle.setStyle(PDBorderStyleDictionary.STYLE_SOLID);
+                        break;
+                }
+            }
+            String dashes = element.getAttribute("dashes");
+            if (dashes != null && !dashes.isEmpty())
+            {
+                String[] dashesValues = dashes.split(",");
+                COSArray dashPattern = new COSArray();
+                for (String dashesValue : dashesValues)
+                {
+                    dashPattern.add(COSNumber.get(dashesValue));
+                }
+                borderStyle.setDashStyle(dashPattern);
+            }
+            setBorderStyle(borderStyle);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDBorderEffectDictionary getBorderEffect()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 0
+│  Body:
+    public PDBorderEffectDictionary getBorderEffect()
+    {
+        COSDictionary be = annot.getCOSDictionary(COSName.BE);
+        return be != null ? new PDBorderEffectDictionary(be) : null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDBorderStyleDictionary getBorderStyle()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 0
+│  Body:
+    public PDBorderStyleDictionary getBorderStyle()
+    {
+        COSDictionary bs = annot.getCOSDictionary(COSName.BS);
+        return bs != null ? new PDBorderStyleDictionary(bs) : null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSDictionary getCOSObject()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public COSDictionary getCOSObject()
+    {
+        return annot;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] Color getColor()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 14 | Params: 0
+│  Body:
+    public Color getColor()
+    {
+        Color retval = null;
+        COSArray array = annot.getCOSArray(COSName.C);
+        if (array != null)
+        {
+            float[] rgb = array.toFloatArray();
+            if (rgb.length >= 3)
+            {
+                retval = new Color(rgb[0], rgb[1], rgb[2]);
+            }
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getContents()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getContents()
+    {
+        return annot.getString(COSName.CONTENTS);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Calendar getCreationDate()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Calendar getCreationDate() throws IOException
+    {
+        return annot.getDate(COSName.CREATION_DATE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getDate()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getDate()
+    {
+        return annot.getString(COSName.M);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getIntent()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getIntent()
+    {
+        return annot.getNameAsString(COSName.IT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getName()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getName()
+    {
+        return annot.getString(COSName.NM);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getOpacity()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getOpacity()
+    {
+        return annot.getFloat(COSName.CA, 1f);
+
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Integer getPage()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 0
+│  Body:
+    public Integer getPage()
+    {
+        Integer retval = null;
+        COSNumber page = (COSNumber) annot.getDictionaryObject(COSName.PAGE);
+        if (page != null)
+        {
+            retval = page.intValue();
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDRectangle getRectangle()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 0
+│  Body:
+    public PDRectangle getRectangle()
+    {
+        COSArray rectArray = annot.getCOSArray(COSName.RECT);
+        return rectArray != null ? new PDRectangle(rectArray) : null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getRichContents()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getRichContents()
+    {
+        return getStringOrStream(annot.getDictionaryObject(COSName.RC));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getSubject()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getSubject()
+    {
+        return annot.getString(COSName.SUBJ);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getTitle()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getTitle()
+    {
+        return annot.getString(COSName.T);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isHidden()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isHidden()
+    {
+        return annot.getFlag(COSName.F, FLAG_HIDDEN);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isInvisible()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isInvisible()
+    {
+        return annot.getFlag(COSName.F, FLAG_INVISIBLE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isLocked()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isLocked()
+    {
+        return annot.getFlag(COSName.F, FLAG_LOCKED);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isLockedContents()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isLockedContents()
+    {
+        return annot.getFlag(COSName.F, FLAG_LOCKED_CONTENTS);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isNoRotate()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isNoRotate()
+    {
+        return annot.getFlag(COSName.F, FLAG_NO_ROTATE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isNoView()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isNoView()
+    {
+        return annot.getFlag(COSName.F, FLAG_NO_VIEW);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isNoZoom()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isNoZoom()
+    {
+        return annot.getFlag(COSName.F, FLAG_NO_ZOOM);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isPrinted()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isPrinted()
+    {
+        return annot.getFlag(COSName.F, FLAG_PRINTED);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isReadOnly()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isReadOnly()
+    {
+        return annot.getFlag(COSName.F, FLAG_READ_ONLY);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isToggleNoView()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isToggleNoView()
+    {
+        return annot.getFlag(COSName.F, FLAG_TOGGLE_NO_VIEW);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLockedContents(boolean lockedContents)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setLockedContents(boolean lockedContents)
+    {
+        annot.setFlag(COSName.F, FLAG_LOCKED_CONTENTS, lockedContents);
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.fdf.FDFAnnotation in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/fdf/FDFAnnotationTest.java
+
+Where org/apache/pdfbox/pdmodel/fdf is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel.fdf → org/apache/pdfbox/pdmodel/fdf
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly FDFAnnotationTest.java

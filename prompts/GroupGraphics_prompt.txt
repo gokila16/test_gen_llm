@@ -1,0 +1,913 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.rendering.GroupGraphics
+PACKAGE: org.apache.pdfbox.rendering
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] void addRenderingHints(Map<?,?> hints)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void addRenderingHints(Map<?,?> hints)
+    {
+        groupG2D.addRenderingHints(hints);
+        alphaG2D.addRenderingHints(hints);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void clearRect(int x,int y,int width,int height)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 4
+│  Body:
+    public void clearRect(int x, int y, int width, int height)
+    {
+        groupG2D.clearRect(x, y, width, height);
+        alphaG2D.clearRect(x, y, width, height);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void clip(Shape s)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void clip(Shape s)
+    {
+        groupG2D.clip(s);
+        alphaG2D.clip(s);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void clipRect(int x,int y,int width,int height)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 4
+│  Body:
+    public void clipRect(int x, int y, int width, int height)
+    {
+        groupG2D.clipRect(x, y, width, height);
+        alphaG2D.clipRect(x, y, width, height);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void copyArea(int x,int y,int width,int height,int dx,int dy)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 6
+│  Body:
+    public void copyArea(int x, int y, int width, int height, int dx, int dy)
+    {
+        groupG2D.copyArea(x, y, width, height, dx, dy);
+        alphaG2D.copyArea(x, y, width, height, dx, dy);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Graphics create()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 13 | Params: 0
+│  Body:
+    public Graphics create()
+    {
+        Graphics g = groupG2D.create();
+        Graphics a = alphaG2D.create();
+        if (g instanceof Graphics2D && a instanceof Graphics2D)
+        {
+            return new GroupGraphics(groupImage, (Graphics2D)g, groupAlphaImage, (Graphics2D)a);
+        }
+        g.dispose();
+        a.dispose();
+        throw new UnsupportedOperationException("Only Graphics2D supported by this method");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void dispose()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 0
+│  Body:
+    public void dispose()
+    {
+        groupG2D.dispose();
+        alphaG2D.dispose();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void draw(Shape s)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void draw(Shape s)
+    {
+        groupG2D.draw(s);
+        alphaG2D.draw(s);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void drawArc(int x,int y,int width,int height,int startAngle,int arcAngle)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 6
+│  Body:
+    public void drawArc(int x, int y, int width, int height, int startAngle, int arcAngle)
+    {
+        groupG2D.drawArc(x, y, width, height, startAngle, arcAngle);
+        alphaG2D.drawArc(x, y, width, height, startAngle, arcAngle);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawGlyphVector(GlyphVector g,float x,float y)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 3
+│  Body:
+    public void drawGlyphVector(GlyphVector g, float x, float y)
+    {
+        groupG2D.drawGlyphVector(g, x, y);
+        alphaG2D.drawGlyphVector(g, x, y);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] boolean drawImage(Image img,int x,int y,Color bgcolor,ImageObserver observer)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 5
+│  Body:
+    public boolean drawImage(Image img, int x, int y, Color bgcolor, ImageObserver observer)
+    {
+        groupG2D.drawImage(img, x, y, bgcolor, observer);
+        return alphaG2D.drawImage(img, x, y, bgcolor, observer);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] boolean drawImage(Image img,int x,int y,ImageObserver observer)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 4
+│  Body:
+    public boolean drawImage(Image img, int x, int y, ImageObserver observer)
+    {
+        groupG2D.drawImage(img, x, y, observer);
+        return alphaG2D.drawImage(img, x, y, observer);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] boolean drawImage(Image img,int x,int y,int width,int height,Color bgcolor,ImageObserver observer)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 7 | Params: 7
+│  Body:
+    public boolean drawImage(Image img, int x, int y, int width, int height,
+        Color bgcolor, ImageObserver observer)
+    {
+        groupG2D.drawImage(img, x, y, width, height, bgcolor, observer);
+        return alphaG2D.drawImage(img, x, y, width, height, bgcolor, observer);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] boolean drawImage(Image img,int x,int y,int width,int height,ImageObserver observer)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 6
+│  Body:
+    public boolean drawImage(Image img, int x, int y, int width, int height, ImageObserver observer)
+    {
+        groupG2D.drawImage(img, x, y, width, height, observer);
+        return alphaG2D.drawImage(img, x, y, width, height, observer);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] boolean drawImage(Image img,int dx1,int dy1,int dx2,int dy2,int sx1,int sy1,int sx2,int sy2,Color bgcolor,ImageObserver observer)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 7 | Params: 11
+│  Body:
+    public boolean drawImage(Image img, int dx1, int dy1, int dx2, int dy2, int sx1,
+        int sy1, int sx2, int sy2, Color bgcolor, ImageObserver observer)
+    {
+        groupG2D.drawImage(img, dx1, dy1, dx2, dy2, sx1, sy1, sx2, sy2, bgcolor, observer);
+        return alphaG2D.drawImage(img, dx1, dy1, dx2, dy2, sx1, sy1, sx2, sy2, bgcolor, observer);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] boolean drawImage(Image img,int dx1,int dy1,int dx2,int dy2,int sx1,int sy1,int sx2,int sy2,ImageObserver observer)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 7 | Params: 10
+│  Body:
+    public boolean drawImage(Image img, int dx1, int dy1, int dx2, int dy2, int sx1,
+            int sy1, int sx2, int sy2, ImageObserver observer)
+    {
+        groupG2D.drawImage(img, dx1, dy1, dx2, dy2, sx1, sy1, sx2, sy2, observer);
+        return alphaG2D.drawImage(img, dx1, dy1, dx2, dy2, sx1, sy1, sx2, sy2, observer);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawImage(BufferedImage img,BufferedImageOp op,int x,int y)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 4
+│  Body:
+    public void drawImage(BufferedImage img, BufferedImageOp op, int x, int y)
+    {
+        groupG2D.drawImage(img, op, x, y);
+        alphaG2D.drawImage(img, op, x, y);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] boolean drawImage(Image img,AffineTransform xform,ImageObserver obs)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 3
+│  Body:
+    public boolean drawImage(Image img, AffineTransform xform, ImageObserver obs)
+    {
+        groupG2D.drawImage(img, xform, obs);
+        return alphaG2D.drawImage(img, xform, obs);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawLine(int x1,int y1,int x2,int y2)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 4
+│  Body:
+    public void drawLine(int x1, int y1, int x2, int y2)
+    {
+        groupG2D.drawLine(x1, y1, x2, y2);
+        alphaG2D.drawLine(x1, y1, x2, y2);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawOval(int x,int y,int width,int height)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 4
+│  Body:
+    public void drawOval(int x, int y, int width, int height)
+    {
+        groupG2D.drawOval(x, y, width, height);
+        alphaG2D.drawOval(x, y, width, height);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawPolygon(int[] xPoints,int[] yPoints,int nPoints)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 3
+│  Body:
+    public void drawPolygon(int[] xPoints, int[] yPoints, int nPoints)
+    {
+        groupG2D.drawPolygon(xPoints, yPoints, nPoints);
+        alphaG2D.drawPolygon(xPoints, yPoints, nPoints);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawPolyline(int[] xPoints,int[] yPoints,int nPoints)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 3
+│  Body:
+    public void drawPolyline(int[] xPoints, int[] yPoints, int nPoints)
+    {
+        groupG2D.drawPolyline(xPoints, yPoints, nPoints);
+        alphaG2D.drawPolyline(xPoints, yPoints, nPoints);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void drawRenderableImage(RenderableImage img,AffineTransform xform)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 2
+│  Body:
+    public void drawRenderableImage(RenderableImage img, AffineTransform xform)
+    {
+        groupG2D.drawRenderableImage(img, xform);
+        alphaG2D.drawRenderableImage(img, xform);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void drawRenderedImage(RenderedImage img,AffineTransform xform)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 2
+│  Body:
+    public void drawRenderedImage(RenderedImage img, AffineTransform xform)
+    {
+        groupG2D.drawRenderedImage(img, xform);
+        alphaG2D.drawRenderedImage(img, xform);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void drawRoundRect(int x,int y,int width,int height,int arcWidth,int arcHeight)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 6
+│  Body:
+    public void drawRoundRect(int x, int y, int width, int height, int arcWidth, int arcHeight)
+    {
+        groupG2D.drawRoundRect(x, y, width, height, arcWidth, arcHeight);
+        alphaG2D.drawRoundRect(x, y, width, height, arcWidth, arcHeight);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawString(AttributedCharacterIterator iterator,int x,int y)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 3
+│  Body:
+    public void drawString(AttributedCharacterIterator iterator, int x, int y)
+    {
+        groupG2D.drawString(iterator, x, y);
+        alphaG2D.drawString(iterator, x, y);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawString(String str,int x,int y)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 3
+│  Body:
+    public void drawString(String str, int x, int y)
+    {
+        groupG2D.drawString(str, x, y);
+        alphaG2D.drawString(str, x, y);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawString(AttributedCharacterIterator iterator,float x,float y)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 3
+│  Body:
+    public void drawString(AttributedCharacterIterator iterator, float x, float y)
+    {
+        groupG2D.drawString(iterator, x, y);
+        alphaG2D.drawString(iterator, x, y);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void drawString(String str,float x,float y)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 3
+│  Body:
+    public void drawString(String str, float x, float y)
+    {
+        groupG2D.drawString(str, x, y);
+        alphaG2D.drawString(str, x, y);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void fill(Shape s)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void fill(Shape s)
+    {
+        groupG2D.fill(s);
+        alphaG2D.fill(s);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void fillArc(int x,int y,int width,int height,int startAngle,int arcAngle)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 6
+│  Body:
+    public void fillArc(int x, int y, int width, int height, int startAngle, int arcAngle)
+    {
+        groupG2D.fillArc(x, y, width, height, startAngle, arcAngle);
+        alphaG2D.fillArc(x, y, width, height, startAngle, arcAngle);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void fillOval(int x,int y,int width,int height)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 4
+│  Body:
+    public void fillOval(int x, int y, int width, int height)
+    {
+        groupG2D.fillOval(x, y, width, height);
+        alphaG2D.fillOval(x, y, width, height);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void fillPolygon(int[] xPoints,int[] yPoints,int nPoints)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 3
+│  Body:
+    public void fillPolygon(int[] xPoints, int[] yPoints, int nPoints)
+    {
+        groupG2D.fillPolygon(xPoints, yPoints, nPoints);
+        alphaG2D.fillPolygon(xPoints, yPoints, nPoints);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void fillRect(int x,int y,int width,int height)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 4
+│  Body:
+    public void fillRect(int x, int y, int width, int height)
+    {
+        groupG2D.fillRect(x, y, width, height);
+        alphaG2D.fillRect(x, y, width, height);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void fillRoundRect(int x,int y,int width,int height,int arcWidth,int arcHeight)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 6
+│  Body:
+    public void fillRoundRect(int x, int y, int width, int height, int arcWidth, int arcHeight)
+    {
+        groupG2D.fillRoundRect(x, y, width, height, arcWidth, arcHeight);
+        alphaG2D.fillRoundRect(x, y, width, height, arcWidth, arcHeight);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Color getBackground()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public Color getBackground()
+    {
+        return groupG2D.getBackground();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Shape getClip()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public Shape getClip()
+    {
+        return groupG2D.getClip();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Rectangle getClipBounds()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public Rectangle getClipBounds()
+    {
+        return groupG2D.getClipBounds();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Color getColor()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public Color getColor()
+    {
+        return groupG2D.getColor();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Composite getComposite()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public Composite getComposite()
+    {
+        return groupG2D.getComposite();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] GraphicsConfiguration getDeviceConfiguration()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public GraphicsConfiguration getDeviceConfiguration()
+    {
+        return groupG2D.getDeviceConfiguration();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Font getFont()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public Font getFont()
+    {
+        return groupG2D.getFont();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] FontMetrics getFontMetrics(Font f)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public FontMetrics getFontMetrics(Font f)
+    {
+        return groupG2D.getFontMetrics(f);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] FontRenderContext getFontRenderContext()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public FontRenderContext getFontRenderContext()
+    {
+        return groupG2D.getFontRenderContext();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Paint getPaint()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public Paint getPaint()
+    {
+        return groupG2D.getPaint();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getRenderingHint(RenderingHints.Key hintKey)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public Object getRenderingHint(RenderingHints.Key hintKey)
+    {
+        return groupG2D.getRenderingHint(hintKey);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] RenderingHints getRenderingHints()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public RenderingHints getRenderingHints()
+    {
+        return groupG2D.getRenderingHints();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Stroke getStroke()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public Stroke getStroke()
+    {
+        return groupG2D.getStroke();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] AffineTransform getTransform()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public AffineTransform getTransform()
+    {
+        return groupG2D.getTransform();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] boolean hit(Rectangle rect,Shape s,boolean onStroke)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 3
+│  Body:
+    public boolean hit(Rectangle rect, Shape s, boolean onStroke)
+    {
+        return groupG2D.hit(rect, s, onStroke);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void rotate(double theta)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void rotate(double theta)
+    {
+        groupG2D.rotate(theta);
+        alphaG2D.rotate(theta);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void rotate(double theta,double x,double y)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 3
+│  Body:
+    public void rotate(double theta, double x, double y)
+    {
+        groupG2D.rotate(theta, x, y);
+        alphaG2D.rotate(theta, x, y);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void scale(double sx,double sy)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 2
+│  Body:
+    public void scale(double sx, double sy)
+    {
+        groupG2D.scale(sx, sy);
+        alphaG2D.scale(sx, sy);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBackground(Color color)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void setBackground(Color color)
+    {
+        groupG2D.setBackground(color);
+        alphaG2D.setBackground(color);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setClip(int x,int y,int width,int height)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 4
+│  Body:
+    public void setClip(int x, int y, int width, int height)
+    {
+        groupG2D.setClip(x, y, width, height);
+        alphaG2D.setClip(x, y, width, height);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setClip(Shape clip)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void setClip(Shape clip)
+    {
+        groupG2D.setClip(clip);
+        alphaG2D.setClip(clip);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setColor(Color c)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void setColor(Color c)
+    {
+        groupG2D.setColor(c);
+        alphaG2D.setColor(c);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setComposite(Composite comp)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void setComposite(Composite comp)
+    {
+        groupG2D.setComposite(comp);
+        alphaG2D.setComposite(comp);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFont(Font font)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void setFont(Font font)
+    {
+        groupG2D.setFont(font);
+        alphaG2D.setFont(font);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setPaint(Paint paint)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void setPaint(Paint paint)
+    {
+        groupG2D.setPaint(paint);
+        alphaG2D.setPaint(paint);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setPaintMode()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 0
+│  Body:
+    public void setPaintMode()
+    {
+        groupG2D.setPaintMode();
+        alphaG2D.setPaintMode();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setRenderingHint(RenderingHints.Key hintKey,Object hintValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 2
+│  Body:
+    public void setRenderingHint(RenderingHints.Key hintKey, Object hintValue)
+    {
+        groupG2D.setRenderingHint(hintKey, hintValue);
+        alphaG2D.setRenderingHint(hintKey, hintValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setRenderingHints(Map<?,?> hints)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void setRenderingHints(Map<?, ?> hints)
+    {
+        groupG2D.setRenderingHints(hints);
+        alphaG2D.setRenderingHints(hints);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setStroke(Stroke s)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void setStroke(Stroke s)
+    {
+        groupG2D.setStroke(s);
+        alphaG2D.setStroke(s);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTransform(AffineTransform tx)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void setTransform(AffineTransform tx)
+    {
+        groupG2D.setTransform(tx);
+        alphaG2D.setTransform(tx);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setXORMode(Color c1)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void setXORMode(Color c1)
+    {
+        groupG2D.setXORMode(c1);
+        alphaG2D.setXORMode(c1);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void shear(double shx,double shy)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 2
+│  Body:
+    public void shear(double shx, double shy)
+    {
+        groupG2D.shear(shx, shy);
+        alphaG2D.shear(shx, shy);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void transform(AffineTransform tx)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void transform(AffineTransform tx)
+    {
+        groupG2D.transform(tx);
+        alphaG2D.transform(tx);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void translate(int x,int y)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 2
+│  Body:
+    public void translate(int x, int y)
+    {
+        groupG2D.translate(x, y);
+        alphaG2D.translate(x, y);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void translate(double tx,double ty)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 2
+│  Body:
+    public void translate(double tx, double ty)
+    {
+        groupG2D.translate(tx, ty);
+        alphaG2D.translate(tx, ty);
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.rendering.GroupGraphics in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/rendering/GroupGraphicsTest.java
+
+Where org/apache/pdfbox/rendering is the package with dots replaced by slashes:
+org.apache.pdfbox.rendering → org/apache/pdfbox/rendering
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly GroupGraphicsTest.java

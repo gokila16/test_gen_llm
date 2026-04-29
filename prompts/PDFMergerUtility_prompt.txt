@@ -1,0 +1,709 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.multipdf.PDFMergerUtility
+PACKAGE: org.apache.pdfbox.multipdf
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] PDFMergerUtility()
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDFMergerUtility()
+    {
+        sources = new ArrayList<>();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void addSource(String source)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void addSource(String source) throws FileNotFoundException
+    {
+        addSource(new File(source));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void addSource(File source)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void addSource(File source) throws FileNotFoundException
+    {
+        sources.add(source);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void addSource(RandomAccessRead source)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void addSource(RandomAccessRead source)
+    {
+        sources.add(source);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void addSources(List<RandomAccessRead> sourcesList)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void addSources(List<RandomAccessRead> sourcesList)
+    {
+        sources.addAll(sourcesList);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void appendDocument(PDDocument destination,PDDocument source)
+│  Kind: Public Method
+│  Complexity: 46 | LOC: 297 | Params: 2
+│  Body:
+    public void appendDocument(PDDocument destination, PDDocument source) throws IOException
+    {
+        PDFCloneUtility cloner = new PDFCloneUtility(destination);
+        if (source.getDocument().isClosed())
+        {
+            throw new IOException("Error: source PDF is closed.");
+        }
+        if (destination.getDocument().isClosed())
+        {
+            throw new IOException("Error: destination PDF is closed.");
+        }
+
+        PDDocumentCatalog srcCatalog = source.getDocumentCatalog();
+        if (isDynamicXfa(srcCatalog.getAcroForm()))
+        {
+            throw new IOException("Error: can't merge source document containing dynamic XFA form content.");
+        }
+
+        PDDocumentInformation destInfo = destination.getDocumentInformation();
+        PDDocumentInformation srcInfo = source.getDocumentInformation();
+        mergeInto(srcInfo.getCOSObject(), destInfo.getCOSObject(), cloner, Collections.emptySet());
+
+        // use the highest version number for the resulting pdf
+        float destVersion = destination.getVersion();
+        float srcVersion = source.getVersion();
+
+        if (destVersion < srcVersion)
+        {
+            destination.setVersion(srcVersion);
+        }
+
+        PDDocumentCatalog destCatalog = destination.getDocumentCatalog();
+        mergeAcroForm(cloner, destCatalog, srcCatalog);
+
+        COSArray destThreads = destCatalog.getCOSObject().getCOSArray(COSName.THREADS);
+        COSArray srcThreads = (COSArray) cloner.cloneForNewDocument(destCatalog.getCOSObject().getDictionaryObject(
+                COSName.THREADS));
+        if (destThreads == null)
+        {
+            destCatalog.getCOSObject().setItem(COSName.THREADS, srcThreads);
+        }
+        else
+        {
+            destThreads.addAll(srcThreads);
+        }
+
+        PDDocumentNameDictionary destNames = destCatalog.getNames();
+        PDDocumentNameDictionary srcNames = srcCatalog.getNames();
+        if (srcNames != null)
+        {
+            if (destNames == null)
+            {
+                destCatalog.getCOSObject().setItem(COSName.NAMES,
+                        cloner.cloneForNewDocument(srcNames.getCOSObject()));
+            }
+            else
+            {
+                cloner.cloneMerge(srcNames, destNames);
+            }
+        }
+        
+        if (destNames != null && destNames.getCOSObject().containsKey(COSName.ID_TREE))
+        {
+            // found in 001031.pdf from PDFBOX-4417 and doesn't belong there
+            destNames.getCOSObject().removeItem(COSName.ID_TREE);
+            LOG.warn("Removed /IDTree from /Names dictionary, doesn't belong there");
+        }
+
+        PDDocumentNameDestinationDictionary srcDests = srcCatalog.getDests();
+        if (srcDests != null)
+        {
+            PDDocumentNameDestinationDictionary destDests = destCatalog.getDests();
+            if (destDests == null)
+            {
+                destCatalog.getCOSObject().setItem(COSName.DESTS,
+                        cloner.cloneForNewDocument(srcDests.getCOSObject()));
+            }
+            else
+            {
+                cloner.cloneMerge(srcDests, destDests);
+            }
+        }
+
+        PDDocumentOutline srcOutline = srcCatalog.getDocumentOutline();
+        if (srcOutline != null)
+        {
+            PDDocumentOutline destOutline = destCatalog.getDocumentOutline();
+            if (destOutline == null || destOutline.getFirstChild() == null)
+            {
+                PDDocumentOutline cloned = new PDDocumentOutline(
+                        cloner.cloneForNewDocument(srcOutline.getCOSObject()));
+                destCatalog.setDocumentOutline(cloned);
+            }
+            else
+            {
+                // search last sibling for dest, because /Last entry is sometimes wrong
+                PDOutlineItem destLastOutlineItem = destOutline.getFirstChild();
+                while (true)
+                {
+                    PDOutlineItem outlineItem = destLastOutlineItem.getNextSibling();
+                    if (outlineItem == null)
+                    {
+                        break;
+                    }
+                    destLastOutlineItem = outlineItem;
+                }
+                for (PDOutlineItem item : srcOutline.children())
+                {
+                    // get each child, clone its dictionary, remove siblings info,
+                    // append outline item created from there
+                    COSDictionary clonedDict = cloner.cloneForNewDocument(item.getCOSObject());
+                    clonedDict.removeItem(COSName.PREV);
+                    clonedDict.removeItem(COSName.NEXT);
+                    PDOutlineItem clonedItem = new PDOutlineItem(clonedDict);
+                    destLastOutlineItem.insertSiblingAfter(clonedItem);
+                    destLastOutlineItem = destLastOutlineItem.getNextSibling();
+                }
+            }
+        }
+
+        PageMode destPageMode = destCatalog.getPageMode();
+        if (destPageMode == null)
+        {
+            PageMode srcPageMode = srcCatalog.getPageMode();
+            destCatalog.setPageMode(srcPageMode);
+        }
+
+        COSDictionary srcLabels = srcCatalog.getCOSObject().getCOSDictionary(COSName.PAGE_LABELS);
+        if (srcLabels != null)
+        {
+            int destPageCount = destination.getNumberOfPages();
+            COSArray destNums;
+            COSDictionary destLabels = destCatalog.getCOSObject().getCOSDictionary(COSName.PAGE_LABELS);
+            if (destLabels == null)
+            {
+                destLabels = new COSDictionary();
+                destNums = new COSArray();
+                destLabels.setItem(COSName.NUMS, destNums);
+                destCatalog.getCOSObject().setItem(COSName.PAGE_LABELS, destLabels);
+            }
+            else
+            {
+                destNums = (COSArray) destLabels.getDictionaryObject(COSName.NUMS);
+            }
+            COSArray srcNums = (COSArray) srcLabels.getDictionaryObject(COSName.NUMS);
+            if (srcNums != null)
+            {
+                int startSize = destNums.size();
+                for (int i = 0; i < srcNums.size(); i += 2)
+                {
+                    COSBase base = srcNums.getObject(i);
+                    if (!(base instanceof COSNumber))
+                    {
+                        LOG.error("page labels ignored, index " + i + " should be a number, but is " + base);
+                        // remove what we added
+                        while (destNums.size() > startSize)
+                        {
+                            destNums.remove(startSize);
+                        }
+                        break;
+                    }
+                    COSNumber labelIndex = (COSNumber) base;
+                    long labelIndexValue = labelIndex.intValue();
+                    destNums.add(COSInteger.get(labelIndexValue + destPageCount));
+                    destNums.add(cloner.cloneForNewDocument(srcNums.getObject(i + 1)));
+                }
+            }
+        }
+
+        COSStream destMetadata = destCatalog.getCOSObject().getCOSStream(COSName.METADATA);
+        COSStream srcMetadata = srcCatalog.getCOSObject().getCOSStream(COSName.METADATA);
+        if (destMetadata == null && srcMetadata != null)
+        {
+            try
+            {
+                PDStream newStream = new PDStream(destination, srcMetadata.createInputStream(), (COSName) null);                
+                mergeInto(srcMetadata, newStream.getCOSObject(), cloner,
+                        new HashSet<>(Arrays.asList(COSName.FILTER, COSName.LENGTH)));                
+                destCatalog.getCOSObject().setItem(COSName.METADATA, newStream);
+            }
+            catch (IOException ex)
+            {
+                // PDFBOX-4227 cleartext XMP stream with /Flate 
+                LOG.error("Metadata skipped because it could not be read", ex);
+            }
+        }
+
+        COSDictionary destOCP = destCatalog.getCOSObject().getCOSDictionary(COSName.OCPROPERTIES);
+        COSDictionary srcOCP = srcCatalog.getCOSObject().getCOSDictionary(COSName.OCPROPERTIES);
+        if (destOCP == null && srcOCP != null)
+        {
+            destCatalog.getCOSObject().setItem(COSName.OCPROPERTIES, cloner.cloneForNewDocument(srcOCP));
+        }
+        else if (destOCP != null && srcOCP != null)
+        {
+            cloner.cloneMerge(srcOCP, destOCP);
+        }
+
+        mergeOutputIntents(srcCatalog, destCatalog, cloner);
+
+        // merge logical structure hierarchy
+        boolean mergeStructTree = false;
+        int destParentTreeNextKey = -1;
+        Map<Integer, COSObjectable> srcNumberTreeAsMap = null;
+        Map<Integer, COSObjectable> destNumberTreeAsMap = null;
+        PDStructureTreeRoot srcStructTree = srcCatalog.getStructureTreeRoot();
+        PDStructureTreeRoot destStructTree = destCatalog.getStructureTreeRoot();
+        if (destStructTree == null && srcStructTree != null)
+        {
+            // create a dummy structure tree in the destination, so that the source
+            // tree is cloned. (We can't just copy the tree reference due to PDFBOX-3999)
+            destStructTree = new PDStructureTreeRoot();
+            destCatalog.setStructureTreeRoot(destStructTree);
+            destStructTree.setParentTree(new PDNumberTreeNode(PDParentTreeValue.class));
+            // PDFBOX-4429: remove bogus StructParent(s)
+            for (PDPage page : destCatalog.getPages())
+            {
+                page.getCOSObject().removeItem(COSName.STRUCT_PARENTS);
+                for (PDAnnotation ann : page.getAnnotations())
+                {
+                    ann.getCOSObject().removeItem(COSName.STRUCT_PARENT);
+                }
+            }
+        }
+        if (destStructTree != null)
+        {
+            PDNumberTreeNode destParentTree = destStructTree.getParentTree();
+            destParentTreeNextKey = destStructTree.getParentTreeNextKey();
+            if (destParentTree != null)
+            {
+                destNumberTreeAsMap = getNumberTreeAsMap(destParentTree);
+                if (destParentTreeNextKey < 0)
+                {
+                    if (destNumberTreeAsMap.isEmpty())
+                    {
+                        destParentTreeNextKey = 0;
+                    }
+                    else
+                    {
+                        destParentTreeNextKey = Collections.max(destNumberTreeAsMap.keySet()) + 1;
+                    }
+                }
+                if (destParentTreeNextKey >= 0 && srcStructTree != null)
+                {
+                    PDNumberTreeNode srcParentTree = srcStructTree.getParentTree();
+                    if (srcParentTree != null)
+                    {
+                        srcNumberTreeAsMap = getNumberTreeAsMap(srcParentTree);
+                        if (!srcNumberTreeAsMap.isEmpty())
+                        {
+                            mergeStructTree = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        Map<COSDictionary, COSDictionary> objMapping = new HashMap<>();
+        PDPageTree destinationPageTree = destination.getPages(); // cache PageTree
+        for (PDPage page : srcCatalog.getPages())
+        {
+            PDPage newPage = new PDPage(cloner.cloneForNewDocument(page.getCOSObject()));
+            if (!mergeStructTree)
+            {
+                // PDFBOX-4429: remove bogus StructParent(s)
+                newPage.getCOSObject().removeItem(COSName.STRUCT_PARENTS);
+                for (PDAnnotation ann : newPage.getAnnotations())
+                {
+                    ann.getCOSObject().removeItem(COSName.STRUCT_PARENT);
+                }
+            }
+            newPage.setCropBox(page.getCropBox());
+            newPage.setMediaBox(page.getMediaBox());
+            newPage.setRotation(page.getRotation());
+            PDResources resources = page.getResources();
+            if (resources != null)
+            {
+                // this is smart enough to just create references for resources that are used on multiple pages
+                newPage.setResources(new PDResources(
+                        cloner.cloneForNewDocument(resources.getCOSObject())));
+            }
+            else
+            {
+                newPage.setResources(new PDResources());
+            }
+            if (mergeStructTree)
+            {
+                // add the value of the destination ParentTreeNextKey to every source element 
+                // StructParent(s) value so that these don't overlap with the existing values
+                updateStructParentEntries(newPage, destParentTreeNextKey);
+                objMapping.put(page.getCOSObject(), newPage.getCOSObject());
+                List<PDAnnotation> oldAnnots = page.getAnnotations();
+                List<PDAnnotation> newAnnots = newPage.getAnnotations();
+                for (int i = 0; i < oldAnnots.size(); i++)
+                {
+                    objMapping.put(oldAnnots.get(i).getCOSObject(), newAnnots.get(i).getCOSObject());
+                }
+                // TODO update mapping for XObjects
+            }
+            destinationPageTree.add(newPage);
+        }
+        mergeOpenAction(srcCatalog, destCatalog, cloner);
+        if (mergeStructTree)
+        {
+            updatePageReferences(cloner, srcNumberTreeAsMap, objMapping);
+            int maxSrcKey = -1;
+            for (Map.Entry<Integer, COSObjectable> entry : srcNumberTreeAsMap.entrySet())
+            {
+                int srcKey = entry.getKey();
+                maxSrcKey = Math.max(srcKey, maxSrcKey);
+                COSObjectable value = entry.getValue();
+                if (value != null)
+                {
+                    value = cloner.cloneForNewDocument(value.getCOSObject());
+                    destNumberTreeAsMap.put(destParentTreeNextKey + srcKey, value);
+                }
+            }
+            destParentTreeNextKey += maxSrcKey + 1;
+            PDNumberTreeNode newParentTreeNode = new PDNumberTreeNode(PDParentTreeValue.class);
+
+            // Note that all elements are stored flatly. This could become a problem for large files
+            // when these are opened in a viewer that uses the tagging information.
+            // If this happens, then PDNumberTreeNode should be improved with a convenience method that
+            // stores the map into a B+Tree, see https://en.wikipedia.org/wiki/B+_tree
+            newParentTreeNode.setNumbers(destNumberTreeAsMap);
+
+            destStructTree.setParentTree(newParentTreeNode);
+            destStructTree.setParentTreeNextKey(destParentTreeNextKey);
+
+            mergeKEntries(cloner, srcStructTree, destStructTree);
+            mergeRoleMap(srcStructTree, destStructTree, cloner);
+            mergeIDTree(cloner, srcStructTree, destStructTree);
+            mergeMarkInfo(destCatalog, srcCatalog);
+            mergeLanguage(destCatalog, srcCatalog);
+            mergeViewerPreferences(destCatalog, srcCatalog, cloner);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] AcroFormMergeMode getAcroFormMergeMode()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public AcroFormMergeMode getAcroFormMergeMode()
+    {
+        return acroFormMergeMode;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDDocumentInformation getDestinationDocumentInformation()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDDocumentInformation getDestinationDocumentInformation()
+    {
+        return destinationDocumentInformation;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getDestinationFileName()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getDestinationFileName()
+    {
+        return destinationFileName;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDMetadata getDestinationMetadata()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDMetadata getDestinationMetadata()
+    {
+        return destinationMetadata;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] OutputStream getDestinationStream()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public OutputStream getDestinationStream()
+    {
+        return destinationStream;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] DocumentMergeMode getDocumentMergeMode()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public DocumentMergeMode getDocumentMergeMode()
+    {
+        return documentMergeMode;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isIgnoreAcroFormErrors()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isIgnoreAcroFormErrors()
+    {
+        return ignoreAcroFormErrors;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void mergeDocuments(StreamCacheCreateFunction streamCacheCreateFunction)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void mergeDocuments(StreamCacheCreateFunction streamCacheCreateFunction) throws IOException
+    {
+        mergeDocuments(streamCacheCreateFunction, CompressParameters.DEFAULT_COMPRESSION);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void mergeDocuments(StreamCacheCreateFunction streamCacheCreateFunction,CompressParameters compressParameters)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 12 | Params: 2
+│  Body:
+    public void mergeDocuments(StreamCacheCreateFunction streamCacheCreateFunction,
+            CompressParameters compressParameters) throws IOException
+    {
+        if (documentMergeMode == DocumentMergeMode.PDFBOX_LEGACY_MODE)
+        {
+            legacyMergeDocuments(streamCacheCreateFunction, compressParameters);
+        }
+        else if (documentMergeMode == DocumentMergeMode.OPTIMIZE_RESOURCES_MODE)
+        {
+            optimizedMergeDocuments(streamCacheCreateFunction, compressParameters);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAcroFormMergeMode(AcroFormMergeMode theAcroFormMergeMode)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAcroFormMergeMode(AcroFormMergeMode theAcroFormMergeMode)
+    {
+        this.acroFormMergeMode = theAcroFormMergeMode;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDestinationDocumentInformation(PDDocumentInformation info)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setDestinationDocumentInformation(PDDocumentInformation info)
+    {
+        destinationDocumentInformation = info;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDestinationFileName(String destination)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setDestinationFileName(String destination)
+    {
+        destinationFileName = destination;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDestinationMetadata(PDMetadata meta)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setDestinationMetadata(PDMetadata meta)
+    {
+        destinationMetadata = meta;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDestinationStream(OutputStream destStream)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setDestinationStream(OutputStream destStream)
+    {
+        destinationStream = destStream;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDocumentMergeMode(DocumentMergeMode theDocumentMergeMode)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setDocumentMergeMode(DocumentMergeMode theDocumentMergeMode)
+    {
+        this.documentMergeMode = theDocumentMergeMode;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setIgnoreAcroFormErrors(boolean ignoreAcroFormErrorsValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setIgnoreAcroFormErrors(boolean ignoreAcroFormErrorsValue)
+    {
+        ignoreAcroFormErrors = ignoreAcroFormErrorsValue;
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.multipdf.PDFMergerUtility in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/multipdf/PDFMergerUtilityTest.java
+
+Where org/apache/pdfbox/multipdf is the package with dots replaced by slashes:
+org.apache.pdfbox.multipdf → org/apache/pdfbox/multipdf
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDFMergerUtilityTest.java

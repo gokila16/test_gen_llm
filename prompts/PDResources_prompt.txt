@@ -1,0 +1,766 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.PDResources
+PACKAGE: org.apache.pdfbox.pdmodel
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [MODERATE] PDPropertyList getProperties(COSName name)
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 23 | Params: 1
+│  Body:
+    public PDPropertyList getProperties(COSName name)
+    {
+        COSObject indirect = getIndirect(COSName.PROPERTIES, name);
+        if (cache != null && indirect != null)
+        {
+            PDPropertyList cached = cache.getProperties(indirect);
+            if (cached != null)
+            {
+                return cached;
+            }
+        }
+
+        // get the instance
+        PDPropertyList propertyList = null;
+        COSBase base = get(COSName.PROPERTIES, name);
+        if (base instanceof COSDictionary)
+        {
+            propertyList = PDPropertyList.create((COSDictionary) base);
+        }
+
+        if (cache != null && indirect != null)
+        {
+            cache.put(indirect, propertyList);
+        }
+        return propertyList;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDColorSpace getColorSpace(COSName name)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public PDColorSpace getColorSpace(COSName name) throws IOException
+    {
+        return getColorSpace(name, false);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDResources()
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 6 | Params: 0
+│  Body:
+    public PDResources()
+    {
+        resources = new COSDictionary();
+        cache = null;
+        directFontCache = new HashMap<>();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSDictionary getCOSObject()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public COSDictionary getCOSObject()
+    {
+        return resources;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void put(COSName name,PDFont font)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void put(COSName name, PDFont font)
+    {
+        put(COSName.FONT, name, font);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDResources(COSDictionary resourceDictionary)
+│  Kind: Public Constructor
+│  Complexity: 2 | LOC: 10 | Params: 1
+│  Body:
+    public PDResources(COSDictionary resourceDictionary)
+    {
+        if (resourceDictionary == null)
+        {
+            throw new IllegalArgumentException("resourceDictionary is null");
+        }
+        resources = resourceDictionary;
+        cache = null;
+        directFontCache = new HashMap<>();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] PDXObject getXObject(COSName name)
+│  Kind: Public Method
+│  Complexity: 6 | LOC: 31 | Params: 1
+│  Body:
+    public PDXObject getXObject(COSName name) throws IOException
+    {
+        COSObject indirect = getIndirect(COSName.XOBJECT, name);
+        if (cache != null && indirect != null)
+        {
+            PDXObject cached = cache.getXObject(indirect);
+            if (cached != null)
+            {
+                return cached;
+            }
+        }
+
+        // get the instance
+        PDXObject xobject;
+        COSBase value = get(COSName.XOBJECT, name);
+        if (value == null)
+        {
+            xobject = null;
+        }
+        else if (value instanceof COSObject)
+        {
+            xobject = PDXObject.createXObject(((COSObject) value).getObject(), this);
+        }
+        else
+        {
+            xobject = PDXObject.createXObject(value, this);
+        }
+        if (cache != null && indirect != null && isAllowedCache(xobject))
+        {
+            cache.put(indirect, xobject);
+        }
+        return xobject;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] PDResources(COSDictionary resourceDictionary,ResourceCache resourceCache,Map<COSName,SoftReference<PDFont>> directFontCache)
+│  Kind: Public Constructor
+│  Complexity: 3 | LOC: 15 | Params: 3
+│  Body:
+    public PDResources(COSDictionary resourceDictionary, ResourceCache resourceCache,
+            Map<COSName, SoftReference<PDFont>> directFontCache)
+    {
+        if (resourceDictionary == null)
+        {
+            throw new IllegalArgumentException("resourceDictionary is null");
+        }
+        if (directFontCache == null)
+        {
+            throw new IllegalArgumentException("directFontCache is null");
+        }
+        resources = resourceDictionary;
+        cache = resourceCache;
+        this.directFontCache = directFontCache;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSName add(PDAbstractPattern pattern)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public COSName add(PDAbstractPattern pattern)
+    {
+        return add(COSName.PATTERN, "p", pattern);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] PDFont getFont(COSName name)
+│  Kind: Public Method
+│  Complexity: 9 | LOC: 39 | Params: 1
+│  Body:
+    public PDFont getFont(COSName name) throws IOException
+    {
+        COSObject indirect = getIndirect(COSName.FONT, name);
+        if (cache != null && indirect != null)
+        {
+            PDFont cached = cache.getFont(indirect);
+            if (cached != null)
+            {
+                return cached;
+            }
+        }
+        else if (indirect == null)
+        {
+            SoftReference<PDFont> ref = directFontCache.get(name);
+            if (ref != null)
+            {
+                PDFont cached = ref.get();
+                if (cached != null)
+                {
+                    return cached;
+                }
+            }
+        }
+
+        PDFont font = null;
+        COSBase base = get(COSName.FONT, name);
+        if (base instanceof COSDictionary)
+        {
+            font = PDFontFactory.createFont((COSDictionary) base, cache);
+        }
+        
+        if (cache != null && indirect != null)
+        {
+            cache.put(indirect, font);
+        }
+        else if (indirect == null)
+        {
+            directFontCache.put(name, new SoftReference<>(font));
+        }
+        return font;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDResources(COSDictionary resourceDictionary,ResourceCache resourceCache)
+│  Kind: Public Constructor
+│  Complexity: 2 | LOC: 10 | Params: 2
+│  Body:
+    public PDResources(COSDictionary resourceDictionary, ResourceCache resourceCache)
+    {
+        if (resourceDictionary == null)
+        {
+            throw new IllegalArgumentException("resourceDictionary is null");
+        }
+        resources = resourceDictionary;
+        cache = resourceCache;
+        directFontCache = new HashMap<>();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSName add(PDPropertyList properties)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 11 | Params: 1
+│  Body:
+    public COSName add(PDPropertyList properties)
+    {
+        if (properties instanceof PDOptionalContentGroup)
+        {
+            return add(COSName.PROPERTIES, "oc", properties);
+        }
+        else
+        {
+            return add(COSName.PROPERTIES, "Prop", properties);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSName add(PDFormXObject form)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public COSName add(PDFormXObject form)
+    {
+        return add(COSName.XOBJECT, "Form", form);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSName add(PDImageXObject image)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public COSName add(PDImageXObject image)
+    {
+        return add(COSName.XOBJECT, "Im", image);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSName add(PDColorSpace colorSpace)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public COSName add(PDColorSpace colorSpace)
+    {
+        return add(COSName.COLORSPACE, "cs", colorSpace);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSName add(PDFont font)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public COSName add(PDFont font)
+    {
+        return add(COSName.FONT, "F", font);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSName add(PDExtendedGraphicsState extGState)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public COSName add(PDExtendedGraphicsState extGState)
+    {
+        return add(COSName.EXT_G_STATE, "gs", extGState);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSName add(PDShading shading)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public COSName add(PDShading shading)
+    {
+        return add(COSName.SHADING, "sh", shading);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] PDAbstractPattern getPattern(COSName name)
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 23 | Params: 1
+│  Body:
+    public PDAbstractPattern getPattern(COSName name) throws IOException
+    {
+        COSObject indirect = getIndirect(COSName.PATTERN, name);
+        if (cache != null && indirect != null)
+        {
+            PDAbstractPattern cached = cache.getPattern(indirect);
+            if (cached != null)
+            {
+                return cached;
+            }
+        }
+
+        // get the instance
+        PDAbstractPattern pattern = null;
+        COSBase base = get(COSName.PATTERN, name);
+        if (base instanceof COSDictionary)
+        {
+            pattern = PDAbstractPattern.create((COSDictionary) base, getResourceCache());
+        }
+
+        if (cache != null && indirect != null)
+        {
+            cache.put(indirect, pattern);
+        }
+        return pattern;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] boolean isImageXObject(COSName name)
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 18 | Params: 1
+│  Body:
+    public boolean isImageXObject(COSName name)
+    {
+        // get the instance
+        COSBase value = get(COSName.XOBJECT, name);
+        if (value == null)
+        {
+            return false;
+        }
+        else if (value instanceof COSObject)
+        {
+            value = ((COSObject) value).getObject();
+        }
+        if (!(value instanceof COSStream))
+        {
+            return false;
+        }
+        COSStream stream = (COSStream) value;
+        return COSName.IMAGE.equals(stream.getCOSName(COSName.SUBTYPE));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Iterable<COSName> getExtGStateNames()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Iterable<COSName> getExtGStateNames()
+    {
+        return getNames(COSName.EXT_G_STATE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] PDExtendedGraphicsState getExtGState(COSName name)
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 23 | Params: 1
+│  Body:
+    public PDExtendedGraphicsState getExtGState(COSName name)
+    {
+        COSObject indirect = getIndirect(COSName.EXT_G_STATE, name);
+        if (cache != null && indirect != null)
+        {
+            PDExtendedGraphicsState cached = cache.getExtGState(indirect);
+            if (cached != null)
+            {
+                return cached;
+            }
+        }
+
+        // get the instance
+        PDExtendedGraphicsState extGState = null;
+        COSBase base = get(COSName.EXT_G_STATE, name);
+        if (base instanceof COSDictionary)
+        {
+            extGState = new PDExtendedGraphicsState((COSDictionary) base);
+        }
+
+        if (cache != null && indirect != null)
+        {
+            cache.put(indirect, extGState);
+        }
+        return extGState;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSName add(PDXObject xobject,String prefix)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public COSName add(PDXObject xobject, String prefix)
+    {
+        return add(COSName.XOBJECT, prefix, xobject);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] PDColorSpace getColorSpace(COSName name,boolean wasDefault)
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 27 | Params: 2
+│  Body:
+    public PDColorSpace getColorSpace(COSName name, boolean wasDefault) throws IOException
+    {
+        COSObject indirect = getIndirect(COSName.COLORSPACE, name);
+        if (cache != null && indirect != null)
+        {
+            PDColorSpace cached = cache.getColorSpace(indirect);
+            if (cached != null)
+            {
+                return cached;
+            }
+        }
+
+        // get the instance
+        PDColorSpace colorSpace;
+        COSBase object = get(COSName.COLORSPACE, name);
+        if (object != null)
+        {
+            colorSpace = PDColorSpace.create(object, this, wasDefault);
+        }
+        else
+        {
+            colorSpace = PDColorSpace.create(name, this, wasDefault);
+        }
+
+        // we can't cache PDPattern, because it holds page resources, see PDFBOX-2370
+        if (cache != null && indirect != null && !(colorSpace instanceof PDPattern))
+        {
+            cache.put(indirect, colorSpace);
+        }
+        return colorSpace;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Iterable<COSName> getColorSpaceNames()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Iterable<COSName> getColorSpaceNames()
+    {
+        return getNames(COSName.COLORSPACE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Iterable<COSName> getFontNames()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Iterable<COSName> getFontNames()
+    {
+        return getNames(COSName.FONT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Iterable<COSName> getPatternNames()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Iterable<COSName> getPatternNames()
+    {
+        return getNames(COSName.PATTERN);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Iterable<COSName> getPropertiesNames()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Iterable<COSName> getPropertiesNames()
+    {
+        return getNames(COSName.PROPERTIES);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] ResourceCache getResourceCache()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public ResourceCache getResourceCache()
+    {
+        return cache;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] PDShading getShading(COSName name)
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 23 | Params: 1
+│  Body:
+    public PDShading getShading(COSName name) throws IOException
+    {
+        COSObject indirect = getIndirect(COSName.SHADING, name);
+        if (cache != null && indirect != null)
+        {
+            PDShading cached = cache.getShading(indirect);
+            if (cached != null)
+            {
+                return cached;
+            }
+        }
+
+        // get the instance
+        PDShading shading = null;
+        COSBase base = get(COSName.SHADING, name);
+        if (base instanceof COSDictionary)
+        {
+            shading = PDShading.create((COSDictionary) base);
+        }
+        
+        if (cache != null && indirect != null)
+        {
+            cache.put(indirect, shading);
+        }
+        return shading;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Iterable<COSName> getShadingNames()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Iterable<COSName> getShadingNames()
+    {
+        return getNames(COSName.SHADING);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Iterable<COSName> getXObjectNames()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Iterable<COSName> getXObjectNames()
+    {
+        return getNames(COSName.XOBJECT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean hasColorSpace(COSName name)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public boolean hasColorSpace(COSName name)
+    {
+        return get(COSName.COLORSPACE, name) != null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void put(COSName name,PDColorSpace colorSpace)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void put(COSName name, PDColorSpace colorSpace)
+    {
+        put(COSName.COLORSPACE, name, colorSpace);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void put(COSName name,PDExtendedGraphicsState extGState)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void put(COSName name, PDExtendedGraphicsState extGState)
+    {
+        put(COSName.EXT_G_STATE, name, extGState);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void put(COSName name,PDShading shading)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void put(COSName name, PDShading shading)
+    {
+        put(COSName.SHADING, name, shading);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void put(COSName name,PDAbstractPattern pattern)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void put(COSName name, PDAbstractPattern pattern)
+    {
+        put(COSName.PATTERN, name, pattern);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void put(COSName name,PDPropertyList properties)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void put(COSName name, PDPropertyList properties)
+    {
+        put(COSName.PROPERTIES, name, properties);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void put(COSName name,PDXObject xobject)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void put(COSName name, PDXObject xobject)
+    {
+        put(COSName.XOBJECT, name, xobject);
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.PDResources in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/PDResourcesTest.java
+
+Where org/apache/pdfbox/pdmodel is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel → org/apache/pdfbox/pdmodel
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDResourcesTest.java

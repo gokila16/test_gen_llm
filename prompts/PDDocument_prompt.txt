@@ -1,0 +1,1032 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.PDDocument
+PACKAGE: org.apache.pdfbox.pdmodel
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] int getNumberOfPages()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public int getNumberOfPages()
+    {
+        return getDocumentCatalog().getPages().getCount();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDDocument()
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDDocument()
+    {
+        this(IOUtils.createMemoryOnlyStreamCache());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] PDDocumentCatalog getDocumentCatalog()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 17 | Params: 0
+│  Body:
+    public PDDocumentCatalog getDocumentCatalog()
+    {
+        if (documentCatalog == null)
+        {
+            COSDictionary trailer = document.getTrailer();
+            COSDictionary dictionary = trailer.getCOSDictionary(COSName.ROOT);
+            if (dictionary != null)
+            {
+                documentCatalog = new PDDocumentCatalog(this, dictionary);
+            }
+            else
+            {
+                documentCatalog = new PDDocumentCatalog(this);
+            }
+        }
+        return documentCatalog;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDPageTree getPages()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDPageTree getPages()
+    {
+        return getDocumentCatalog().getPages();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSDocument getDocument()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public COSDocument getDocument()
+    {
+        return document;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] float getVersion()
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 25 | Params: 0
+│  Body:
+    public float getVersion()
+    {
+        float headerVersionFloat = getDocument().getVersion();
+        // there may be a second version information in the document catalog starting with 1.4
+        if (headerVersionFloat >= 1.4f)
+        {
+            String catalogVersion = getDocumentCatalog().getVersion();
+            float catalogVersionFloat = -1;
+            if (catalogVersion != null)
+            {
+                try
+                {
+                    catalogVersionFloat = Float.parseFloat(catalogVersion);
+                }
+                catch(NumberFormatException exception)
+                {
+                    LOG.error("Can't extract the version number of the document catalog.", exception);
+                }
+            }
+            // the most recent version is the correct one
+            return Math.max(catalogVersionFloat, headerVersionFloat);
+        }
+        else
+        {
+            return headerVersionFloat;
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setVersion(float newVersion)
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 21 | Params: 1
+│  Body:
+    public void setVersion(float newVersion)
+    {
+        float currentVersion = getVersion();
+        // nothing to do?
+        if (Float.compare(newVersion,currentVersion) == 0)
+        {
+            return;
+        }
+        // the version can't be downgraded
+        if (newVersion < currentVersion)
+        {
+            LOG.error("It's not allowed to downgrade the version of a pdf.");
+            return;
+        }
+        // update the catalog version if the document version is >= 1.4
+        if (getDocument().getVersion() >= 1.4f)
+        {
+            getDocumentCatalog().setVersion(Float.toString(newVersion));
+        }
+        else
+        {
+            // versions < 1.4f have a version header only
+            getDocument().setVersion(newVersion);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] List<PDSignature> getSignatureDictionaries()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 13 | Params: 0
+│  Body:
+    public List<PDSignature> getSignatureDictionaries()
+    {
+        List<PDSignature> signatures = new ArrayList<>();
+        for (PDSignatureField field : getSignatureFields())
+        {
+            COSDictionary value = field.getCOSObject().getCOSDictionary(COSName.V);
+            if (value != null)
+            {
+                signatures.add(new PDSignature(value));
+            }
+        }
+        return signatures;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] ResourceCache getResourceCache()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public ResourceCache getResourceCache()
+    {
+        return resourceCache;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDEncryption getEncryption()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public PDEncryption getEncryption()
+    {
+        if (encryption == null && isEncrypted())
+        {
+            encryption = new PDEncryption(document.getEncryptionDictionary());
+        }
+        return encryption;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] PDDocumentInformation getDocumentInformation()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 15 | Params: 0
+│  Body:
+    public PDDocumentInformation getDocumentInformation()
+    {
+        if (documentInformation == null)
+        {
+            COSDictionary trailer = document.getTrailer();
+            COSDictionary infoDic = trailer.getCOSDictionary(COSName.INFO);
+            if (infoDic == null)
+            {
+                infoDic = new COSDictionary();
+                trailer.setItem(COSName.INFO, infoDic);
+            }
+            documentInformation = new PDDocumentInformation(infoDic);
+        }
+        return documentInformation;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDDocument(StreamCacheCreateFunction streamCacheCreateFunction)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 18 | Params: 1
+│  Body:
+    public PDDocument(StreamCacheCreateFunction streamCacheCreateFunction)
+    {
+        document = new COSDocument(streamCacheCreateFunction);
+        document.getDocumentState().setParsing(false);
+        pdfSource = null;
+
+        // First we need a trailer
+        COSDictionary trailer = new COSDictionary();
+        document.setTrailer(trailer);
+
+        // Next we need the root dictionary.
+        COSDictionary rootDictionary = new COSDictionary();
+        trailer.setItem(COSName.ROOT, rootDictionary);
+        rootDictionary.setItem(COSName.TYPE, COSName.CATALOG);
+        rootDictionary.setItem(COSName.VERSION, COSName.getPDFName("1.4"));
+
+        // next we need the pages tree structure
+        COSDictionary pages = new COSDictionary();
+        rootDictionary.setItem(COSName.PAGES, pages);
+        pages.setItem(COSName.TYPE, COSName.PAGES);
+        COSArray kidsArray = new COSArray();
+        pages.setItem(COSName.KIDS, kidsArray);
+        pages.setItem(COSName.COUNT, COSInteger.ZERO);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDocumentInformation(PDDocumentInformation info)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setDocumentInformation(PDDocumentInformation info)
+    {
+        documentInformation = info;
+        document.getTrailer().setItem(COSName.INFO, info.getCOSObject());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void save(String fileName,CompressParameters compressParameters)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void save(String fileName, CompressParameters compressParameters) throws IOException
+    {
+        save(new File(fileName), compressParameters);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void save(OutputStream output,CompressParameters compressParameters)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 13 | Params: 2
+│  Body:
+    public void save(OutputStream output, CompressParameters compressParameters)
+            throws IOException
+    {
+        if (document.isClosed())
+        {
+            throw new IOException("Cannot save a document which has been closed");
+        }
+
+        // object stream compression requires a cross reference stream.
+        document.setIsXRefStream(compressParameters != null //
+                && CompressParameters.NO_COMPRESSION != compressParameters);
+        subsetDesignatedFonts();
+
+        // save PDF
+        COSWriter writer = new COSWriter(output, compressParameters);
+        writer.write(this);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDPage getPage(int pageIndex)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public PDPage getPage(int pageIndex) // todo: REPLACE most calls to this method with BELOW method
+    {
+        return getDocumentCatalog().getPages().get(pageIndex);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDDocument(COSDocument doc)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public PDDocument(COSDocument doc)
+    {
+        this(doc, null);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDDocument(COSDocument doc,RandomAccessRead source)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public PDDocument(COSDocument doc, RandomAccessRead source)
+    {
+        this(doc, source, null);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDDocument(COSDocument doc,RandomAccessRead source,AccessPermission permission)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 7 | Params: 3
+│  Body:
+    public PDDocument(COSDocument doc, RandomAccessRead source, AccessPermission permission)
+    {
+        document = doc;
+        document.getDocumentState().setParsing(false);
+        pdfSource = source;
+        accessPermission = permission;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void addPage(PDPage page)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void addPage(PDPage page)
+    {
+        getPages().add(page);
+        setHighestImportedObjectNumber(page);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void addSignature(PDSignature sigObject)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void addSignature(PDSignature sigObject) throws IOException
+    {
+        addSignature(sigObject, new SignatureOptions());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void addSignature(PDSignature sigObject,SignatureOptions options)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void addSignature(PDSignature sigObject, SignatureOptions options) throws IOException
+    {
+        addSignature(sigObject, null, options);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void addSignature(PDSignature sigObject,SignatureInterface signatureInterface)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void addSignature(PDSignature sigObject, SignatureInterface signatureInterface) throws IOException
+    {
+        addSignature(sigObject, signatureInterface, new SignatureOptions());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void addSignature(PDSignature sigObject,SignatureInterface signatureInterface,SignatureOptions options)
+│  Kind: Public Method
+│  Complexity: 12 | LOC: 110 | Params: 3
+│  Body:
+    public void addSignature(PDSignature sigObject, SignatureInterface signatureInterface,
+                             SignatureOptions options) throws IOException
+    {
+        if (signatureAdded)
+        {
+            throw new IllegalStateException("Only one signature may be added in a document");
+        }
+        signatureAdded = true;
+
+        // Reserve content
+        // We need to reserve some space for the signature. Some signatures including
+        // big certificate chain and we need enough space to store it.
+        int preferredSignatureSize = options.getPreferredSignatureSize();
+        if (preferredSignatureSize > 0)
+        {
+            sigObject.setContents(new byte[preferredSignatureSize]);
+        }
+        else
+        {
+            sigObject.setContents(new byte[SignatureOptions.DEFAULT_SIGNATURE_SIZE]);
+        }
+
+        // Reserve ByteRange, will be overwritten in COSWriter
+        sigObject.setByteRange(RESERVE_BYTE_RANGE);
+
+        signInterface = signatureInterface;
+
+        // Create SignatureForm for signature and append it to the document
+
+        // Get the first valid page
+        PDPageTree pageTree = getPages();
+        int pageCount = pageTree.getCount();
+        if (pageCount == 0)
+        {
+            throw new IllegalStateException("Cannot sign an empty document");
+        }
+
+        // Get the AcroForm from the Root-Dictionary and append the annotation
+        PDDocumentCatalog catalog = getDocumentCatalog();
+        PDAcroForm acroForm = catalog.getAcroForm(null);
+        catalog.getCOSObject().setNeedToBeUpdated(true);
+
+        if (acroForm == null)
+        {
+            acroForm = new PDAcroForm(this);
+            catalog.setAcroForm(acroForm);
+        }
+        else
+        {
+            acroForm.getCOSObject().setNeedToBeUpdated(true);
+        }
+
+        PDSignatureField signatureField = null;
+        COSArray fieldArray = acroForm.getCOSObject().getCOSArray(COSName.FIELDS);
+        if (fieldArray != null)
+        {
+            fieldArray.setNeedToBeUpdated(true);
+            signatureField = findSignatureField(acroForm.getFieldIterator(), sigObject);
+        }
+        else
+        {
+            acroForm.getCOSObject().setItem(COSName.FIELDS, new COSArray());
+        }
+        PDAnnotationWidget firstWidget;
+        PDPage page;
+        if (signatureField == null)
+        {
+            signatureField = new PDSignatureField(acroForm);
+            // append the signature object
+            signatureField.setValue(sigObject);
+            firstWidget = signatureField.getWidgets().get(0);
+            int startIndex = Math.min(Math.max(options.getPage(), 0), pageCount - 1);
+            page = pageTree.get(startIndex);
+            // backward linking
+            firstWidget.setPage(page);
+        }
+        else
+        {
+            firstWidget = signatureField.getWidgets().get(0);
+            sigObject.getCOSObject().setNeedToBeUpdated(true);
+            page = null;
+        }
+
+        // TODO This "overwrites" the settings of the original signature field which might not be intended by the user
+        // better make it configurable (not all users need/want PDF/A but their own setting):
+
+        // to conform PDF/A-1 requirement:
+        // The /F key's Print flag bit shall be set to 1 and 
+        // its Hidden, Invisible and NoView flag bits shall be set to 0
+        firstWidget.setPrinted(true);
+        // This may be troublesome if several form fields are signed,
+        // see thread from PDFBox users mailing list 17.2.2021 - 19.2.2021
+        // https://mail-archives.apache.org/mod_mbox/pdfbox-users/202102.mbox/thread
+        // better set the printed flag in advance
+
+        // Set the AcroForm Fields
+        List<PDField> acroFormFields = acroForm.getFields();
+        acroForm.getCOSObject().setDirect(true);
+        acroForm.setSignaturesExist(true);
+        acroForm.setAppendOnly(true);
+
+        boolean checkFields = checkSignatureField(acroForm.getFieldIterator(), signatureField);
+        if (checkFields)
+        {
+            signatureField.getCOSObject().setNeedToBeUpdated(true);
+        }
+        else
+        {
+            acroFormFields.add(signatureField);
+        }
+
+        // Get the object from the visual signature
+        COSDocument visualSignature = options.getVisualSignature();
+
+        // Distinction of case for visual and non-visual signature
+        if (visualSignature == null)
+        {
+            prepareNonVisibleSignature(firstWidget);
+        }
+        else
+        {
+            prepareVisibleSignature(firstWidget, acroForm, visualSignature);
+        }
+
+        if (page != null)
+        {
+            // Create Annotation / Field for signature
+            List<PDAnnotation> annotations = page.getAnnotations();
+
+            // Get the annotations of the page and append the signature-annotation to it
+            // take care that page and acroforms do not share the same array (if so, we don't need to add it twice)
+            if (!(checkFields &&
+                  annotations instanceof COSArrayList &&
+                  acroFormFields instanceof COSArrayList &&
+                  ((COSArrayList) annotations).toList().
+                          equals(((COSArrayList) acroFormFields).toList())))
+            {
+                // use check to prevent the annotation widget from appearing twice
+                if (checkSignatureAnnotation(annotations, firstWidget))
+                {
+                    firstWidget.getCOSObject().setNeedToBeUpdated(true);
+                }
+                else
+                {
+                    annotations.add(firstWidget);
+                }   
+            }
+
+            // Make /Annots a direct object by reassigning it,
+            // to avoid problem if it is an existing indirect object: 
+            // it would not be updated in incremental save, and if we'd set the /Annots array "to be updated" 
+            // while keeping it indirect, Adobe Reader would claim that the document had been modified.
+            page.setAnnotations(annotations);
+
+            page.getCOSObject().setNeedToBeUpdated(true);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void close()
+│  Kind: Public Method
+│  Complexity: 6 | LOC: 25 | Params: 0
+│  Body:
+    public void close() throws IOException
+    {
+        if (!document.isClosed())
+        {
+             // Make sure that:
+            // - first Exception is kept
+            // - all IO resources are closed
+            // - there's a way to see which errors occurred
+
+            IOException firstException = null;
+
+            // close resources and COSWriter
+            if (signingSupport != null)
+            {
+                firstException = IOUtils.closeAndLogException(signingSupport, LOG, "SigningSupport", firstException);
+            }
+
+            // close all intermediate I/O streams
+            firstException = IOUtils.closeAndLogException(document, LOG, "COSDocument", firstException);
+            
+            // close the source PDF stream, if we read from one
+            if (pdfSource != null)
+            {
+                firstException = IOUtils.closeAndLogException(pdfSource, LOG, "RandomAccessRead pdfSource", firstException);
+            }
+
+            // close fonts
+            for (TrueTypeFont ttf : fontsToClose)
+            {
+                firstException = IOUtils.closeAndLogException(ttf, LOG, "TrueTypeFont", firstException);
+            }
+
+            // rethrow first exception to keep method contract
+            if (firstException != null)
+            {
+                throw firstException;
+            }
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] AccessPermission getCurrentAccessPermission()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public AccessPermission getCurrentAccessPermission()
+    {
+        if (accessPermission == null)
+        {
+            accessPermission = AccessPermission.getOwnerAccessPermission();
+        }
+        return accessPermission;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Long getDocumentId()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Long getDocumentId()
+    {
+        return documentId;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDSignature getLastSignatureDictionary()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 0
+│  Body:
+    public PDSignature getLastSignatureDictionary()
+    {
+        List<PDSignature> signatureDictionaries = getSignatureDictionaries();
+        int size = signatureDictionaries.size();
+        if (size > 0)
+        {
+            return signatureDictionaries.get(size - 1);
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] List<PDSignatureField> getSignatureFields()
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 16 | Params: 0
+│  Body:
+    public List<PDSignatureField> getSignatureFields()
+    {
+        List<PDSignatureField> fields = new ArrayList<>();
+        PDAcroForm acroForm = getDocumentCatalog().getAcroForm(null);
+        if (acroForm != null)
+        {
+            for (PDField field : acroForm.getFieldTree())
+            {
+                if (field instanceof PDSignatureField)
+                {
+                    fields.add((PDSignatureField)field);
+                }
+            }
+        }
+        return fields;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDPage importPage(PDPage page)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 17 | Params: 1
+│  Body:
+    public PDPage importPage(PDPage page) throws IOException
+    {
+        PDPage importedPage = new PDPage(new COSDictionary(page.getCOSObject()), resourceCache);
+        importedPage.getCOSObject().removeItem(COSName.PARENT);
+        PDStream dest = new PDStream(this, page.getContents(), COSName.FLATE_DECODE);
+        importedPage.setContents(dest);
+        addPage(importedPage);
+        importedPage.setCropBox(new PDRectangle(page.getCropBox().getCOSArray()));
+        importedPage.setMediaBox(new PDRectangle(page.getMediaBox().getCOSArray()));
+        importedPage.setRotation(page.getRotation());
+        if (page.getResources() != null && !page.getCOSObject().containsKey(COSName.RESOURCES))
+        {
+            LOG.warn("inherited resources of source document are not imported to destination page");
+            LOG.warn("call importedPage.setResources(page.getResources()) to do this");
+        }
+        return importedPage;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isAllSecurityToBeRemoved()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isAllSecurityToBeRemoved()
+    {
+        return allSecurityToBeRemoved;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isEncrypted()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isEncrypted()
+    {
+        return document.isEncrypted();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void protect(ProtectionPolicy policy)
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 20 | Params: 1
+│  Body:
+    public void protect(ProtectionPolicy policy) throws IOException
+    {
+        if (isAllSecurityToBeRemoved())
+        {
+            LOG.warn("do not call setAllSecurityToBeRemoved(true) before calling protect(), "
+                    + "as protect() implies setAllSecurityToBeRemoved(false)");
+            setAllSecurityToBeRemoved(false);
+        }
+        
+        if (!isEncrypted())
+        {
+            encryption = new PDEncryption();
+        }
+
+        SecurityHandler<ProtectionPolicy> securityHandler =
+                SecurityHandlerFactory.INSTANCE.newSecurityHandlerForPolicy(policy);
+        if (securityHandler == null)
+        {
+            throw new IOException("No security handler for policy " + policy);
+        }
+
+        getEncryption().setSecurityHandler(securityHandler);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void registerTrueTypeFontForClosing(TrueTypeFont ttf)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void registerTrueTypeFontForClosing(TrueTypeFont ttf)
+    {
+        fontsToClose.add(ttf);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void removePage(PDPage page)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void removePage(PDPage page)
+    {
+        getPages().remove(page);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void removePage(int pageNumber)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void removePage(int pageNumber)
+    {
+        getPages().remove(pageNumber);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void save(String fileName)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void save(String fileName) throws IOException
+    {
+        save(new File(fileName));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void save(File file)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void save(File file) throws IOException
+    {
+        save(file, CompressParameters.DEFAULT_COMPRESSION);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void save(OutputStream output)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void save(OutputStream output) throws IOException
+    {
+        save(output, CompressParameters.DEFAULT_COMPRESSION);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void save(File file,CompressParameters compressParameters)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 14 | Params: 2
+│  Body:
+    public void save(File file, CompressParameters compressParameters) throws IOException
+    {
+        if (file.exists() && file.length() > 0)
+        {
+            LOG.warn(
+                    "You are overwriting the existing file " + file.getName()
+                            + ", this will produce a corrupted file if you're also reading from it");
+        }
+        try (BufferedOutputStream bufferedOutputStream = new BufferedOutputStream(
+                new FileOutputStream(file)))
+        {
+            save(bufferedOutputStream, compressParameters);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void saveIncremental(OutputStream output)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 1
+│  Body:
+    public void saveIncremental(OutputStream output) throws IOException
+    {
+        subsetDesignatedFonts();
+        if (pdfSource == null)
+        {
+            throw new IllegalStateException("document was not loaded from a file or a stream");
+        }
+        COSWriter writer = new COSWriter(output, pdfSource);
+        writer.write(this, signInterface);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void saveIncremental(OutputStream output,Set<COSDictionary> objectsToWrite)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 2
+│  Body:
+    public void saveIncremental(OutputStream output, Set<COSDictionary> objectsToWrite) throws IOException
+    {
+        subsetDesignatedFonts();
+        if (pdfSource == null)
+        {
+            throw new IllegalStateException("document was not loaded from a file or a stream");
+        }
+        COSWriter writer = new COSWriter(output, pdfSource, objectsToWrite);
+        writer.write(this, signInterface);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] ExternalSigningSupport saveIncrementalForExternalSigning(OutputStream output)
+│  Kind: Public Method
+│  Complexity: 6 | LOC: 31 | Params: 1
+│  Body:
+    public ExternalSigningSupport saveIncrementalForExternalSigning(OutputStream output) throws IOException
+    {
+        subsetDesignatedFonts();
+        if (pdfSource == null)
+        {
+            throw new IllegalStateException("document was not loaded from a file or a stream");
+        }
+        // PDFBOX-3978: getLastSignatureDictionary() not helpful if signing into a template
+        // that is not the last signature. So give higher priority to signature with update flag.
+        PDSignature foundSignature = null;
+        for (PDSignature sig : getSignatureDictionaries())
+        {
+            foundSignature = sig;
+            if (sig.getCOSObject().isNeedToBeUpdated())
+            {
+                break;
+            }
+        }
+
+        if (foundSignature == null)
+        {
+            throw new IllegalStateException("document does not contain signature fields");
+        }
+
+        int[] byteRange = foundSignature.getByteRange();
+        if (!Arrays.equals(byteRange, RESERVE_BYTE_RANGE))
+        {
+            throw new IllegalStateException("signature reserve byte range has been changed "
+                    + "after addSignature(), please set the byte range that existed after addSignature()");
+        }
+        COSWriter writer = new COSWriter(output, pdfSource);
+        writer.write(this);
+        signingSupport = new SigningSupport(writer);
+        return signingSupport;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllSecurityToBeRemoved(boolean removeAllSecurity)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllSecurityToBeRemoved(boolean removeAllSecurity)
+    {
+        allSecurityToBeRemoved = removeAllSecurity;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDocumentId(Long docId)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setDocumentId(Long docId)
+    {
+        documentId = docId;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setEncryptionDictionary(PDEncryption encryption)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setEncryptionDictionary(PDEncryption encryption)
+    {
+        this.encryption = encryption;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setResourceCache(ResourceCache resourceCache)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setResourceCache(ResourceCache resourceCache)
+    {
+        this.resourceCache = resourceCache;
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.PDDocument in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/PDDocumentTest.java
+
+Where org/apache/pdfbox/pdmodel is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel → org/apache/pdfbox/pdmodel
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDDocumentTest.java

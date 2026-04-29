@@ -1,0 +1,814 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.text.TextPosition
+PACKAGE: org.apache.pdfbox.text
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [COMPLEX] TextPosition(int pageRotation,float pageWidth,float pageHeight,Matrix textMatrix,float endX,float endY,float maxHeight,float individualWidth,float spaceWidth,String unicode,int[] charCodes,PDFont font,float fontSize,int fontSizeInPt)
+│  Kind: Public Constructor
+│  Complexity: 2 | LOC: 29 | Params: 14
+│  Body:
+    public TextPosition(int pageRotation, float pageWidth, float pageHeight, Matrix textMatrix,
+                        float endX, float endY, float maxHeight, float individualWidth,
+                        float spaceWidth, String unicode, int[] charCodes, PDFont font,
+                        float fontSize, int fontSizeInPt)
+    {
+        this.textMatrix = textMatrix;
+
+        this.endX = endX;
+        this.endY = endY;
+
+        this.rotation = pageRotation;
+
+        this.maxHeight = maxHeight;
+        this.pageHeight = pageHeight;
+        this.pageWidth = pageWidth;
+
+        this.widths = new float[] { individualWidth };
+        this.widthOfSpace = spaceWidth;
+        this.unicode = unicode;
+        this.charCodes = charCodes;
+        this.font = font;
+        this.fontSize = fontSize;
+        this.fontSizePt = fontSizeInPt;
+
+        x = getXRot(rotation);
+        if (rotation == 0 || rotation == 180)
+        {
+            y = this.pageHeight - getYLowerLeftRot(rotation);
+        }
+        else
+        {
+            y = this.pageWidth - getYLowerLeftRot(rotation);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] boolean completelyContains(TextPosition tp2)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 24 | Params: 1
+│  Body:
+    public boolean completelyContains(TextPosition tp2)
+    {
+        //  Note: (0, 0) is in the upper left and y-coordinate is top of TextPosition
+        //      +---thisTop------------+
+        //      |    +--tp2Top---+     |
+        //      |    |           |     |
+        //  thisLeft |       tp2Right  |
+        //      | tp2Left        | thisRight
+        //      |    |           |     |
+        //      |    +-tp2Bottom-+     |
+        //      +---------thisBottom---+
+
+        float thisLeft = getXDirAdj();
+        float thisWidth = getWidthDirAdj();
+        float thisRight = thisLeft + thisWidth;
+
+        float tp2Left = tp2.getXDirAdj();
+        float tp2Width = tp2.getWidthDirAdj();
+        float tp2Right = tp2Left + tp2Width;
+
+        if (thisLeft > tp2Left || tp2Right > thisRight)
+        {
+            return false;
+        }
+
+        float thisTop = getYDirAdj();
+        float thisHeight = getHeightDir();
+        float thisBottom = thisTop + thisHeight;
+
+        float tp2Top = tp2.getYDirAdj();
+        float tp2Height = tp2.getHeightDir();
+        float tp2Bottom = tp2Top + tp2Height;
+
+        if (thisTop > tp2Top || tp2Bottom > thisBottom)
+        {
+            return false;
+        }
+
+        return true;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] boolean contains(TextPosition tp2)
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 32 | Params: 1
+│  Body:
+    public boolean contains(TextPosition tp2)
+    {
+        double thisXstart = getXDirAdj();
+        double thisWidth = getWidthDirAdj();
+        double thisXend = thisXstart + thisWidth;
+
+        double tp2Xstart = tp2.getXDirAdj();
+        double tp2Xend = tp2Xstart + tp2.getWidthDirAdj();
+
+        // no X overlap at all so return as soon as possible
+        if (tp2Xend <= thisXstart || tp2Xstart >= thisXend)
+        {
+            return false;
+        }
+
+        // no Y overlap at all so return as soon as possible. Note: 0.0 is in the upper left and
+        // y-coordinate is top of TextPosition
+        double thisYstart = getYDirAdj();
+        double tp2Ystart = tp2.getYDirAdj();
+        if (tp2Ystart + tp2.getHeightDir() < thisYstart ||
+                tp2Ystart > thisYstart + getHeightDir())
+        {
+            return false;
+        }
+        // we're going to calculate the percentage of overlap, if its less than a 15% x-coordinate
+        // overlap then we'll return false because its negligible, .15 was determined by trial and
+        // error in the regression test files
+        else if (tp2Xstart > thisXstart && tp2Xend > thisXend)
+        {
+            double overlap = thisXend - tp2Xstart;
+            double overlapPercent = overlap/thisWidth;
+            return overlapPercent > .15;
+        }
+        else if (tp2Xstart < thisXstart && tp2Xend < thisXend)
+        {
+            double overlap = tp2Xend - thisXstart;
+            double overlapPercent = overlap/thisWidth;
+            return overlapPercent > .15;
+        }
+        return true;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] boolean equals(Object o)
+│  Kind: Public Method
+│  Complexity: 16 | LOC: 66 | Params: 1
+│  Body:
+    public boolean equals(Object o)
+    {
+        if (this == o)
+        {
+            return true;
+        }
+        if (!(o instanceof TextPosition))
+        {
+            return false;
+        }
+
+        TextPosition that = (TextPosition) o;
+
+        if (Float.compare(that.endX, endX) != 0)
+        {
+            return false;
+        }
+        if (Float.compare(that.endY, endY) != 0)
+        {
+            return false;
+        }
+        if (Float.compare(that.maxHeight, maxHeight) != 0)
+        {
+            return false;
+        }
+        if (rotation != that.rotation)
+        {
+            return false;
+        }
+        if (Float.compare(that.x, x) != 0)
+        {
+            return false;
+        }
+        if (Float.compare(that.y, y) != 0)
+        {
+            return false;
+        }
+        if (Float.compare(that.pageHeight, pageHeight) != 0)
+        {
+            return false;
+        }
+        if (Float.compare(that.pageWidth, pageWidth) != 0)
+        {
+            return false;
+        }
+        if (Float.compare(that.widthOfSpace, widthOfSpace) != 0)
+        {
+            return false;
+        }
+        if (Float.compare(that.fontSize, fontSize) != 0)
+        {
+            return false;
+        }
+        if (fontSizePt != that.fontSizePt)
+        {
+            return false;
+        }
+        if (!Objects.equals(textMatrix, that.textMatrix))
+        {
+            return false;
+        }
+        if (!Arrays.equals(charCodes, that.charCodes))
+        {
+            return false;
+        }
+        return Objects.equals(font, that.font);
+        
+        // If changing this method, do not compare mutable fields (PDFBOX-4701)        
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int[] getCharacterCodes()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public int[] getCharacterCodes()
+    {
+        return charCodes;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] float getDir()
+│  Kind: Public Method
+│  Complexity: 6 | LOC: 31 | Params: 0
+│  Body:
+    public float getDir()
+    {
+        if (direction < 0)
+        {
+            float a = textMatrix.getScaleY();
+            float b = textMatrix.getShearY();
+            float c = textMatrix.getShearX();
+            float d = textMatrix.getScaleX();
+    
+            // 12 0   left to right
+            // 0 12
+            if (a > 0 && Math.abs(b) < d && Math.abs(c) < a && d > 0)
+            {
+                direction = 0;
+            }
+            // -12 0   right to left (upside down)
+            // 0 -12
+            else if (a < 0 && Math.abs(b) < Math.abs(d) && Math.abs(c) < Math.abs(a) && d < 0)
+            {
+                direction = 180;
+            }
+            // 0  12    up
+            // -12 0
+            else if (Math.abs(a) < Math.abs(c) && b > 0 && c < 0 && Math.abs(d) < b)
+            {
+                direction = 90;
+            }
+            // 0  -12   down
+            // 12 0
+            else if (Math.abs(a) < c && b < 0 && c > 0 && Math.abs(d) < Math.abs(b))
+            {
+                direction = 270;
+            }
+            else
+            {
+                direction = 0;
+            }
+        }
+        return direction;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getEndX()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getEndX()
+    {
+        return endX;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getEndY()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getEndY()
+    {
+        return endY;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDFont getFont()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDFont getFont()
+    {
+        return font;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getFontSize()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getFontSize()
+    {
+        return fontSize;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getFontSizeInPt()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getFontSizeInPt()
+    {
+        return fontSizePt;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getHeight()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getHeight()
+    {
+        return maxHeight;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getHeightDir()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getHeightDir()
+    {
+        // this is not really a rotation-dependent calculation, but this is defined for symmetry
+        return maxHeight;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float[] getIndividualWidths()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float[] getIndividualWidths()
+    {
+        return widths;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getPageHeight()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getPageHeight()
+    {
+        return pageHeight;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getPageWidth()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getPageWidth()
+    {
+        return pageWidth;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getRotation()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public int getRotation()
+    {
+        return rotation;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Matrix getTextMatrix()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Matrix getTextMatrix()
+    {
+        return textMatrix;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getUnicode()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getUnicode()
+    {
+        return unicode;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] String getVisuallyOrderedUnicode()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 19 | Params: 0
+│  Body:
+    public String getVisuallyOrderedUnicode()
+    {
+        final String text = getUnicode();
+        final int length = text.length();
+        int nextIndex;
+        for (int index = 0; index < length; index = nextIndex)
+        {
+            int codePoint = text.codePointAt(index);
+            nextIndex = index + Character.charCount(codePoint);
+            byte directionality = Character.getDirectionality(codePoint);
+            if ((directionality == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC ||
+                    directionality == Character.DIRECTIONALITY_RIGHT_TO_LEFT)
+                    // Even if the directionality is right to left, still there is no need to
+                    // reverse a single code-point
+                    && (index != 0 || nextIndex < length))
+            {
+                return new StringBuilder(text).reverse().toString();
+            }
+        }
+        return text;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getWidth()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getWidth()
+    {
+        return getWidthRot(rotation);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getWidthDirAdj()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getWidthDirAdj()
+    {
+        return getWidthRot(getDir());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getWidthOfSpace()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getWidthOfSpace()
+    {
+        return widthOfSpace;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getX()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getX()
+    {
+        return x;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getXDirAdj()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getXDirAdj()
+    {
+        return getXRot(getDir());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getXScale()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getXScale()
+    {
+        return textMatrix.getScalingFactorX();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getY()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getY()
+    {
+        return y;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getYDirAdj()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 12 | Params: 0
+│  Body:
+    public float getYDirAdj()
+    {
+        float dir = getDir();
+        // some PDFBox code assumes that the 0,0 point is in upper left, not lower left
+        if (Float.compare(dir, 0) == 0 || Float.compare(dir, 180) == 0)
+        {
+            return pageHeight - getYLowerLeftRot(dir);
+        }
+        else
+        {
+            return pageWidth - getYLowerLeftRot(dir);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getYScale()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getYScale()
+    {
+        return textMatrix.getScalingFactorY();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] int hashCode()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 19 | Params: 0
+│  Body:
+    public int hashCode()
+    {
+        int result = textMatrix != null ? textMatrix.hashCode() : 0;
+        result = 31 * result + Float.floatToIntBits(endX);
+        result = 31 * result + Float.floatToIntBits(endY);
+        result = 31 * result + Float.floatToIntBits(maxHeight);
+        result = 31 * result + rotation;
+        result = 31 * result + Float.floatToIntBits(x);
+        result = 31 * result + Float.floatToIntBits(y);
+        result = 31 * result + Float.floatToIntBits(pageHeight);
+        result = 31 * result + Float.floatToIntBits(pageWidth);
+        result = 31 * result + Float.floatToIntBits(widthOfSpace);
+        result = 31 * result + Arrays.hashCode(charCodes);
+        result = 31 * result + (font != null ? font.hashCode() : 0);
+        result = 31 * result + Float.floatToIntBits(fontSize);
+        result = 31 * result + fontSizePt;
+        return result;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] boolean isDiacritic()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 16 | Params: 0
+│  Body:
+    public boolean isDiacritic()
+    {
+        String text = this.getUnicode();
+        if (text.length() != 1)
+        {
+            return false;
+        }
+        if ("ãƒ¼".equals(text))
+        {
+            // PDFBOX-3833: ãƒ¼ is not a real diacritic like Â¨ or Ë†, it just changes the 
+            // pronunciation of the previous sound, and is printed after the previous glyph
+            // http://www.japanesewithanime.com/2017/04/prolonged-sound-mark.html
+            // Ignoring it as diacritic avoids trouble if it slightly overlaps with the next glyph.
+            return false;
+        }
+        int type = Character.getType(text.charAt(0));
+        return type == Character.NON_SPACING_MARK ||
+               type == Character.MODIFIER_SYMBOL ||
+               type == Character.MODIFIER_LETTER;
+
+  }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void mergeDiacritic(TextPosition diacritic)
+│  Kind: Public Method
+│  Complexity: 10 | LOC: 61 | Params: 1
+│  Body:
+    public void mergeDiacritic(TextPosition diacritic)
+    {
+        if (diacritic.getUnicode().length() > 1)
+        {
+            return;
+        }
+
+        float diacXStart = diacritic.getXDirAdj();
+        float diacXEnd = diacXStart + diacritic.widths[0];
+
+        float currCharXStart = getXDirAdj();
+
+        int strLen = unicode.length();
+        boolean wasAdded = false;
+
+        for (int i = 0; i < strLen && !wasAdded; i++)
+        {
+            if (i >= widths.length)
+            {
+                LOG.info("diacritic " + diacritic.getUnicode() + " on ligature " + unicode + 
+                        " is not supported yet and is ignored (PDFBOX-2831)");
+                break;
+            }
+            float currCharXEnd = currCharXStart + widths[i];
+
+             // this is the case where there is an overlap of the diacritic character with the
+             // current character and the previous character. If no previous character, just append
+             // the diacritic after the current one
+            if (diacXStart < currCharXStart && diacXEnd <= currCharXEnd)
+            {
+                if (i == 0)
+                {
+                    insertDiacritic(i, diacritic);
+                }
+                else
+                {
+                    float distanceOverlapping1 = diacXEnd - currCharXStart;
+                    float percentage1 = distanceOverlapping1/widths[i];
+
+                    float distanceOverlapping2 = currCharXStart - diacXStart;
+                    float percentage2 = distanceOverlapping2/widths[i - 1];
+
+                    if (percentage1 >= percentage2)
+                    {
+                        insertDiacritic(i, diacritic);
+                    }
+                    else
+                    {
+                        insertDiacritic(i - 1, diacritic);
+                    }
+                }
+                wasAdded = true;
+            }
+            // diacritic completely covers this character and therefore we assume that this is the
+            // character the diacritic belongs to
+            else if (diacXStart < currCharXStart)
+            {
+                insertDiacritic(i, diacritic);
+                wasAdded = true;
+            }
+            // otherwise, The diacritic modifies this character because its completely
+            // contained by the character width
+            else if (diacXEnd <= currCharXEnd)
+            {
+                insertDiacritic(i, diacritic);
+                wasAdded = true;
+            }
+            // last character in the TextPosition so we add diacritic to the end
+            else if (i == strLen - 1)
+            {
+                insertDiacritic(i, diacritic);
+                wasAdded = true;
+            }
+
+            // couldn't find anything useful so we go to the next character in the TextPosition
+            currCharXStart += widths[i];
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String toString()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public String toString()
+    {
+        return getUnicode();
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.text.TextPosition in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/text/TextPositionTest.java
+
+Where org/apache/pdfbox/text is the package with dots replaced by slashes:
+org.apache.pdfbox.text → org/apache/pdfbox/text
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly TextPositionTest.java

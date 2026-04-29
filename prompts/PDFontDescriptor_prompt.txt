@@ -1,0 +1,886 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.font.PDFontDescriptor
+PACKAGE: org.apache.pdfbox.pdmodel.font
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] PDStream getFontFile3()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 0
+│  Body:
+    public PDStream getFontFile3()
+    {
+        COSStream stream = dic.getCOSStream(COSName.FONT_FILE3);
+        return stream != null ? new PDStream(stream) : null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDStream getFontFile()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 0
+│  Body:
+    public PDStream getFontFile()
+    {
+        COSStream stream = dic.getCOSStream(COSName.FONT_FILE);
+        return stream != null ? new PDStream(stream) : null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getFontName()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getFontName()
+    {
+        return dic.getNameAsString(COSName.FONT_NAME);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDRectangle getFontBoundingBox()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 0
+│  Body:
+    public PDRectangle getFontBoundingBox()
+    {
+        COSArray rect = dic.getCOSArray(COSName.FONT_BBOX);
+        PDRectangle retval = null;
+        if( rect != null )
+        {
+            retval = new PDRectangle( rect );
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDStream getFontFile2()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 0
+│  Body:
+    public PDStream getFontFile2()
+    {
+        COSStream stream = dic.getCOSStream(COSName.FONT_FILE2);
+        return stream != null ? new PDStream(stream) : null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDFontDescriptor(COSDictionary desc)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public PDFontDescriptor( COSDictionary desc )
+    {
+        dic = desc;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getAscent()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getAscent()
+    {
+        return dic.getFloat( COSName.ASCENT, 0 );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getAverageWidth()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getAverageWidth()
+    {
+        return dic.getFloat( COSName.AVG_WIDTH, 0 );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDStream getCIDSet()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 0
+│  Body:
+    public PDStream getCIDSet()
+    {
+        COSStream cidSet = dic.getCOSStream(COSName.CID_SET);
+        return cidSet != null ? new PDStream(cidSet) : null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSDictionary getCOSObject()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public COSDictionary getCOSObject()
+    {
+        return dic;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getCapHeight()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public float getCapHeight()
+    {
+        if(Float.compare(capHeight, Float.NEGATIVE_INFINITY) == 0)
+        {
+            /* We observed a negative value being returned with
+             * the Scheherazade font. PDFBOX-429 was logged for this.
+             * We are not sure if returning the absolute value
+             * is the correct fix, but it seems to work.  */
+            capHeight = java.lang.Math.abs(dic.getFloat( COSName.CAP_HEIGHT, 0 ));
+        }
+        return capHeight;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getCharSet()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getCharSet()
+    {
+        return dic.getString(COSName.CHAR_SET);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getDescent()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getDescent()
+    {
+        return dic.getFloat( COSName.DESCENT, 0 );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getFlags()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public int getFlags()
+    {
+        if (flags == -1)
+        {
+            flags = dic.getInt( COSName.FLAGS, 0 );
+        }
+        return flags;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getFontFamily()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getFontFamily()
+    {
+        return dic.getString(COSName.FONT_FAMILY);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getFontStretch()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getFontStretch()
+    {
+        return dic.getNameAsString(COSName.FONT_STRETCH);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getFontWeight()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getFontWeight()
+    {
+        return dic.getFloat( COSName.FONT_WEIGHT,0 );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getItalicAngle()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getItalicAngle()
+    {
+        return dic.getFloat( COSName.ITALIC_ANGLE, 0 );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getLeading()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getLeading()
+    {
+        return dic.getFloat( COSName.LEADING, 0 );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getMaxWidth()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getMaxWidth()
+    {
+        return dic.getFloat( COSName.MAX_WIDTH, 0 );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getMissingWidth()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getMissingWidth()
+    {
+        return dic.getFloat( COSName.MISSING_WIDTH, 0 );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] PDPanose getPanose()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 14 | Params: 0
+│  Body:
+    public PDPanose getPanose()
+    {
+        COSDictionary style = dic.getCOSDictionary(COSName.STYLE);
+        if (style != null)
+        {
+            COSString panose = (COSString)style.getDictionaryObject(COSName.PANOSE);
+            byte[] bytes = panose.getBytes();
+            if (bytes.length >= PDPanose.LENGTH)
+            {
+                return new PDPanose(bytes);
+            }
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getStemH()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getStemH()
+    {
+        return dic.getFloat( COSName.STEM_H, 0 );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getStemV()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getStemV()
+    {
+        return dic.getFloat( COSName.STEM_V, 0 );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getXHeight()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 0
+│  Body:
+    public float getXHeight()
+    {
+        if(Float.compare(xHeight, Float.NEGATIVE_INFINITY) == 0)
+        {
+            /* We observed a negative value being returned with
+             * the Scheherazade font. PDFBOX-429 was logged for this.
+             * We are not sure if returning the absolute value
+             * is the correct fix, but it seems to work.  */
+            xHeight = java.lang.Math.abs(dic.getFloat( COSName.XHEIGHT, 0 ));
+        }
+        return xHeight;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean hasMissingWidth()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean hasMissingWidth()
+    {
+        return dic.containsKey(COSName.MISSING_WIDTH);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean hasWidths()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean hasWidths()
+    {
+        return dic.containsKey(COSName.WIDTHS) || dic.containsKey(COSName.MISSING_WIDTH);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isAllCap()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isAllCap()
+    {
+        return isFlagBitOn( FLAG_ALL_CAP);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isFixedPitch()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isFixedPitch()
+    {
+        return isFlagBitOn( FLAG_FIXED_PITCH );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isForceBold()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isForceBold()
+    {
+        return isFlagBitOn( FLAG_FORCE_BOLD );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isItalic()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isItalic()
+    {
+        return isFlagBitOn( FLAG_ITALIC );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isNonSymbolic()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isNonSymbolic()
+    {
+        return isFlagBitOn( FLAG_NON_SYMBOLIC );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isScript()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isScript()
+    {
+        return isFlagBitOn( FLAG_SCRIPT );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isSerif()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isSerif()
+    {
+        return isFlagBitOn( FLAG_SERIF );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isSmallCap()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isSmallCap()
+    {
+        return isFlagBitOn( FLAG_SMALL_CAP );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isSymbolic()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isSymbolic()
+    {
+        return isFlagBitOn( FLAG_SYMBOLIC );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllCap(boolean flag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllCap( boolean flag )
+    {
+        setFlagBit( FLAG_ALL_CAP, flag );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAscent(float ascent)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAscent( float ascent )
+    {
+        dic.setFloat( COSName.ASCENT, ascent );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAverageWidth(float averageWidth)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAverageWidth( float averageWidth )
+    {
+        dic.setFloat( COSName.AVG_WIDTH, averageWidth );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setCIDSet(PDStream stream)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setCIDSet( PDStream stream )
+    {
+        dic.setItem( COSName.CID_SET, stream );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setCapHeight(float capHeight)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setCapHeight( float capHeight )
+    {
+        dic.setFloat( COSName.CAP_HEIGHT, capHeight );
+        this.capHeight = capHeight;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setCharacterSet(String charSet)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public void setCharacterSet( String charSet )
+    {
+        COSString name = null;
+        if( charSet != null )
+        {
+            name = new COSString( charSet );
+        }
+        dic.setItem( COSName.CHAR_SET, name );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDescent(float descent)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setDescent( float descent )
+    {
+        dic.setFloat( COSName.DESCENT, descent );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFixedPitch(boolean flag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setFixedPitch( boolean flag )
+    {
+        setFlagBit( FLAG_FIXED_PITCH, flag );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFlags(int flags)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setFlags( int flags )
+    {
+        dic.setInt( COSName.FLAGS, flags );
+        this.flags = flags;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFontBoundingBox(PDRectangle rect)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public void setFontBoundingBox( PDRectangle rect )
+    {
+        COSArray array = null;
+        if( rect != null )
+        {
+            array = rect.getCOSArray();
+        }
+        dic.setItem( COSName.FONT_BBOX, array );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFontFamily(String fontFamily)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public void setFontFamily( String fontFamily )
+    {
+        COSString name = null;
+        if( fontFamily != null )
+        {
+            name = new COSString( fontFamily );
+        }
+        dic.setItem( COSName.FONT_FAMILY, name );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFontFile(PDStream type1Stream)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setFontFile( PDStream type1Stream )
+    {
+        dic.setItem( COSName.FONT_FILE, type1Stream );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFontFile2(PDStream ttfStream)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setFontFile2( PDStream ttfStream )
+    {
+        dic.setItem( COSName.FONT_FILE2, ttfStream );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFontFile3(PDStream stream)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setFontFile3( PDStream stream )
+    {
+        dic.setItem( COSName.FONT_FILE3, stream );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFontName(String fontName)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public void setFontName( String fontName )
+    {
+        COSName name = null;
+        if( fontName != null )
+        {
+            name = COSName.getPDFName( fontName );
+        }
+        dic.setItem( COSName.FONT_NAME, name );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFontStretch(String fontStretch)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public void setFontStretch( String fontStretch )
+    {
+        COSName name = null;
+        if( fontStretch != null )
+        {
+            name = COSName.getPDFName( fontStretch );
+        }
+        dic.setItem( COSName.FONT_STRETCH, name );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFontWeight(float fontWeight)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setFontWeight( float fontWeight )
+    {
+        dic.setFloat( COSName.FONT_WEIGHT, fontWeight );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setForceBold(boolean flag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setForceBold( boolean flag )
+    {
+        setFlagBit( FLAG_FORCE_BOLD, flag );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setItalic(boolean flag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setItalic( boolean flag )
+    {
+        setFlagBit( FLAG_ITALIC, flag );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setItalicAngle(float angle)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setItalicAngle( float angle )
+    {
+        dic.setFloat( COSName.ITALIC_ANGLE, angle );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLeading(float leading)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setLeading( float leading )
+    {
+        dic.setFloat( COSName.LEADING, leading );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setMaxWidth(float maxWidth)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setMaxWidth( float maxWidth )
+    {
+        dic.setFloat( COSName.MAX_WIDTH, maxWidth );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setMissingWidth(float missingWidth)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setMissingWidth( float missingWidth )
+    {
+        dic.setFloat( COSName.MISSING_WIDTH, missingWidth );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setNonSymbolic(boolean flag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setNonSymbolic( boolean flag )
+    {
+        setFlagBit( FLAG_NON_SYMBOLIC, flag );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setScript(boolean flag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setScript( boolean flag )
+    {
+        setFlagBit( FLAG_SCRIPT, flag );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setSerif(boolean flag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setSerif( boolean flag )
+    {
+        setFlagBit( FLAG_SERIF, flag );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setSmallCap(boolean flag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setSmallCap( boolean flag )
+    {
+        setFlagBit( FLAG_SMALL_CAP, flag );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setStemH(float stemH)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setStemH( float stemH )
+    {
+        dic.setFloat( COSName.STEM_H, stemH );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setStemV(float stemV)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setStemV( float stemV )
+    {
+        dic.setFloat( COSName.STEM_V, stemV );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setSymbolic(boolean flag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setSymbolic( boolean flag )
+    {
+        setFlagBit( FLAG_SYMBOLIC, flag );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setXHeight(float xHeight)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void setXHeight( float xHeight )
+    {
+        dic.setFloat( COSName.XHEIGHT, xHeight );
+        this.xHeight = xHeight;
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.font.PDFontDescriptor in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/font/PDFontDescriptorTest.java
+
+Where org/apache/pdfbox/pdmodel/font is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel.font → org/apache/pdfbox/pdmodel/font
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDFontDescriptorTest.java

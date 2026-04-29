@@ -1,0 +1,797 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdfwriter.COSWriter
+PACKAGE: org.apache.pdfbox.pdfwriter
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] COSWriter(OutputStream outputStream)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public COSWriter(OutputStream outputStream)
+    {
+        this(outputStream, (CompressParameters) null);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void write(COSDocument doc)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void write(COSDocument doc) throws IOException
+    {
+        PDDocument pdDoc = new PDDocument( doc );
+        write( pdDoc );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void write(FDFDocument doc)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 12 | Params: 1
+│  Body:
+    public void write(FDFDocument doc) throws IOException
+    {
+        fdfDocument = doc;
+        COSDocument cosDoc = fdfDocument.getDocument();
+        if (incrementalUpdate)
+        {
+            COSDictionary trailer = cosDoc.getTrailer();
+            trailer.toIncrement().exclude(trailer).forEach(objectsToWrite::add);
+        }
+        willEncrypt = false;
+        cosDoc.accept(this);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSWriter(OutputStream outputStream,CompressParameters compressParameters)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 6 | Params: 2
+│  Body:
+    public COSWriter(OutputStream outputStream, CompressParameters compressParameters)
+    {
+        setOutput(outputStream);
+        setStandardOutput(new COSStandardOutputStream(output));
+        this.compressParameters = compressParameters;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void write(PDDocument doc)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void write(PDDocument doc) throws IOException
+    {
+        write(doc, null);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSWriter(OutputStream outputStream,RandomAccessRead inputData)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 9 | Params: 2
+│  Body:
+    public COSWriter(OutputStream outputStream, RandomAccessRead inputData) throws IOException
+    {
+        // write to buffer instead of output
+        setOutput(new ByteArrayOutputStream());
+        setStandardOutput(new COSStandardOutputStream(output, inputData.length()));
+        // disable compressed object streams
+        compressParameters = CompressParameters.NO_COMPRESSION;
+        incrementalInput = inputData;
+        incrementalOutput = outputStream;
+        incrementalUpdate = true;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void write(PDDocument doc,SignatureInterface signInterface)
+│  Kind: Public Method
+│  Complexity: 17 | LOC: 102 | Params: 2
+│  Body:
+    public void write(PDDocument doc, SignatureInterface signInterface) throws IOException
+    {
+        pdDocument = doc;
+        COSDocument cosDoc = pdDocument.getDocument();
+        COSDictionary trailer = cosDoc.getTrailer();
+        if (incrementalUpdate)
+        {
+            trailer.toIncrement().exclude(trailer).forEach(base -> {
+                objectsToWrite.add(base);
+                if (base instanceof COSObject)
+                {
+                    actualsAdded.add(((COSObject) base).getObject());
+                }
+                else
+                {
+                    actualsAdded.add(base);
+                }
+            });
+        }
+        signatureInterface = signInterface;
+        number = pdDocument.getDocument().getHighestXRefObjectNumber();
+        if (incrementalUpdate)
+        {
+            prepareIncrement();
+        }
+        long idTime = pdDocument.getDocumentId() == null ? System.currentTimeMillis()
+                : pdDocument.getDocumentId();
+
+        // if the document says we should remove encryption, then we shouldn't encrypt
+        if (doc.isAllSecurityToBeRemoved())
+        {
+            willEncrypt = false;
+            // also need to get rid of the "Encrypt" in the trailer so readers 
+            // don't try to decrypt a document which is not encrypted
+            trailer.removeItem(COSName.ENCRYPT);
+        }
+        else
+        {
+            if (pdDocument.getEncryption() != null)
+            {
+                if (!incrementalUpdate)
+                {
+                    SecurityHandler<? extends ProtectionPolicy> securityHandler =
+                            pdDocument.getEncryption().getSecurityHandler();
+                    if (!securityHandler.hasProtectionPolicy())
+                    {
+                        throw new IllegalStateException("PDF contains an encryption dictionary, please remove it with "
+                                + "setAllSecurityToBeRemoved() or set a protection policy with protect()");
+                    }
+                    securityHandler.prepareDocumentForEncryption(pdDocument);
+                }
+                willEncrypt = true;
+            }
+            else
+            {
+                willEncrypt = false;
+            }
+        }
+
+        COSArray idArray;
+        boolean missingID = true;
+        COSBase base = trailer.getDictionaryObject(COSName.ID);
+        if (base instanceof COSArray)
+        {
+            idArray = (COSArray) base;
+            if (idArray.size() == 2)
+            {
+                missingID = false;
+            }
+        }
+        else
+        {
+            idArray = new COSArray();
+        }
+        if( missingID || incrementalUpdate)
+        {
+            MessageDigest sha256;
+            try
+            {
+                sha256 = MessageDigest.getInstance("SHA-256");
+            }
+            catch (NoSuchAlgorithmException e)
+            {
+                // should never happen
+                throw new RuntimeException(e);
+            }
+
+            // algorithm says to use time/path/size/values in doc to generate the id.
+            // we don't have path or size, so do the best we can
+            sha256.update( Long.toString(idTime).getBytes(StandardCharsets.ISO_8859_1) );
+
+            COSDictionary info = trailer.getCOSDictionary(COSName.INFO);
+            if( info != null )
+            {
+                for (COSBase cosBase : info.getValues())
+                {
+                    sha256.update(cosBase.toString().getBytes(StandardCharsets.ISO_8859_1));
+                }
+            }
+            // reuse origin documentID if available as first value
+            COSString firstID = missingID ? new COSString(sha256.digest()) : (COSString) idArray.get(0);
+            // it's ok to use the same ID for the second part if the ID is created for the first time
+            COSString secondID = missingID ? firstID : new COSString(sha256.digest());
+            idArray = new COSArray();
+            idArray.add( firstID );
+            idArray.add( secondID );
+            trailer.setItem(COSName.ID, idArray);
+        }
+        cosDoc.accept(this);
+        if (!incrementalUpdate)
+        {
+            cosDoc.setHighestXRefObjectNumber(number);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSWriter(OutputStream outputStream,RandomAccessRead inputData,Set<COSDictionary> objectsToWrite)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 6 | Params: 3
+│  Body:
+    public COSWriter(OutputStream outputStream, RandomAccessRead inputData,
+            Set<COSDictionary> objectsToWrite) throws IOException
+    {
+        // Implementation notes / summary of April 2019 comments in PDFBOX-45:
+        // we allow only COSDictionary in objectsToWrite because other types, 
+        // especially COSArray, are written directly. If we'd allow them with the current
+        // COSWriter implementation, they would be written twice,
+        // once directly and once indirectly as orphan.
+        // One could improve visitFromArray and visitFromDictionary (see commit 1856891)
+        // to handle arrays like dictionaries so that arrays are written indirectly,
+        // but this produces very inefficient files.
+        // If there is ever a real need to update arrays, then a future implementation could
+        // recommit change 1856891 (also needs to move the byteRange position detection code)
+        // and also set isDirect in arrays to true by default, to avoid inefficient files.
+        // COSArray.setDirect(true) is called at some places in the current implementation for
+        // documentational purposes only.
+        this(outputStream, inputData);
+        this.objectsToWrite.addAll(objectsToWrite);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] InputStream getDataToSign()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 17 | Params: 0
+│  Body:
+    public InputStream getDataToSign() throws IOException
+    {
+        if (incrementPart == null || incrementalInput == null)
+        {
+            throw new IllegalStateException("PDF not prepared for signing");
+        }
+        // range of incremental bytes to be signed (includes /ByteRange but not /Contents)
+        int incPartSigOffset = (int) (signatureOffset - incrementalInput.length());
+        int afterSigOffset = incPartSigOffset + (int) signatureLength;
+        int[] range =
+        {
+            0, incPartSigOffset,
+            afterSigOffset, incrementPart.length - afterSigOffset
+        };
+
+        return new SequenceInputStream(
+                new RandomAccessInputStream(incrementalInput),
+                new COSFilterInputStream(incrementPart, range));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void writeExternalSignature(byte[] cmsSignature)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 18 | Params: 1
+│  Body:
+    public void writeExternalSignature(byte[] cmsSignature) throws IOException
+    {
+
+        if (incrementPart == null || incrementalInput == null)
+        {
+            throw new IllegalStateException("PDF not prepared for setting signature");
+        }
+        byte[] signatureBytes = Hex.getBytes(cmsSignature);
+
+        // subtract 2 bytes because of the enclosing "<>"
+        if (signatureBytes.length > signatureLength - 2)
+        {
+            throw new IOException("Can't write signature, not enough space; "
+                    + "adjust it with SignatureOptions.setPreferredSignatureSize");
+        }
+
+        // overwrite the signature Contents in the buffer
+        int incPartSigOffset = (int) (signatureOffset - incrementalInput.length());
+        System.arraycopy(signatureBytes, 0, incrementPart, incPartSigOffset + 1, signatureBytes.length);
+
+        // write the data to the incremental output stream
+        IOUtils.copy(new RandomAccessInputStream(incrementalInput), incrementalOutput);
+        incrementalOutput.write(incrementPart);
+
+        // prevent further use
+        incrementPart = null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void doWriteObject(COSObjectKey key,COSBase obj)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 20 | Params: 2
+│  Body:
+    public void doWriteObject(COSObjectKey key, COSBase obj) throws IOException
+    {
+        // don't write missing objects to avoid broken xref tables
+        if (obj == null || (obj instanceof COSObject && ((COSObject) obj).getObject() == null))
+        {
+            return;
+        }
+        // add a x ref entry
+        addXRefEntry(new NormalXReference(getStandardOutput().getPos(), key, obj));
+        // write the object
+        getStandardOutput()
+                .write(String.valueOf(key.getNumber()).getBytes(StandardCharsets.ISO_8859_1));
+        getStandardOutput().write(SPACE);
+        getStandardOutput()
+                .write(String.valueOf(key.getGeneration()).getBytes(StandardCharsets.ISO_8859_1));
+        getStandardOutput().write(SPACE);
+        getStandardOutput().write(OBJ);
+        getStandardOutput().writeEOL();
+        obj.accept(this);
+        getStandardOutput().writeEOL();
+        getStandardOutput().write(ENDOBJ);
+        getStandardOutput().writeEOL();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void doWriteObject(COSBase obj)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void doWriteObject( COSBase obj ) throws IOException
+    {
+            writtenObjects.add( obj );
+            // find the physical reference
+            currentObjectKey = getObjectKey( obj );
+            doWriteObject(currentObjectKey, obj);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isCompress()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isCompress()
+    {
+        return compressParameters != null && compressParameters.isCompress();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void visitFromArray(COSArray array)
+│  Kind: Public Method
+│  Complexity: 8 | LOC: 45 | Params: 1
+│  Body:
+    public void visitFromArray(COSArray array) throws IOException
+    {
+        int count = 0;
+        getStandardOutput().write(ARRAY_OPEN);
+        for (Iterator<COSBase> i = array.iterator(); i.hasNext();)
+        {
+            COSBase current = i.next();
+            if( current instanceof COSDictionary )
+            {
+                writeDictionary((COSDictionary) current);
+            }
+            else if (current instanceof COSArray)
+            {
+                writeArray((COSArray) current);
+            }
+            else if( current instanceof COSObject )
+            {
+                addObjectToWrite(current);
+                writeReference(current);
+            }
+            else if( current == null )
+            {
+                COSNull.NULL.accept( this );
+            }
+            else
+            {
+                current.accept(this);
+            }
+            count++;
+            if (i.hasNext())
+            {
+                if (count % 10 == 0)
+                {
+                    getStandardOutput().writeEOL();
+                }
+                else
+                {
+                    getStandardOutput().write(SPACE);
+                }
+            }
+        }
+        getStandardOutput().write(ARRAY_CLOSE);
+        getStandardOutput().writeEOL();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void visitFromBoolean(COSBoolean obj)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void visitFromBoolean(COSBoolean obj) throws IOException
+    {
+        obj.writePDF( getStandardOutput() );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void visitFromDictionary(COSDictionary obj)
+│  Kind: Public Method
+│  Complexity: 11 | LOC: 70 | Params: 1
+│  Body:
+    public void visitFromDictionary(COSDictionary obj) throws IOException
+    {
+        detectPossibleSignature(obj);
+        getStandardOutput().write(DICT_OPEN);
+        getStandardOutput().writeEOL();
+        for (Map.Entry<COSName, COSBase> entry : obj.entrySet())
+        {
+            COSBase value = entry.getValue();
+            if (value != null)
+            {
+                entry.getKey().accept(this);
+                getStandardOutput().write(SPACE);
+                if( value instanceof COSDictionary )
+                {
+                    COSDictionary dict = (COSDictionary)value;
+
+                    if (!incrementalUpdate)
+                    {            
+                        // write all XObjects as direct objects, this will save some size
+                        // PDFBOX-3684: but avoid dictionary that references itself
+                        COSBase item = dict.getItem(COSName.XOBJECT);
+                        if (item != null && !COSName.XOBJECT.equals(entry.getKey()))
+                        {
+                            item.setDirect(true);
+                        }
+                        item = dict.getItem(COSName.RESOURCES);
+                        if (item != null && !COSName.RESOURCES.equals(entry.getKey()))
+                        {
+                            item.setDirect(true);
+                        }
+                    }
+                    writeDictionary(dict);
+                }
+                else if( value instanceof COSObject )
+                {
+                    addObjectToWrite(value);
+                    writeReference(value);
+                }
+                else
+                {
+                    // If we reach the pdf signature, we need to determinate the position of the
+                    // content and byterange
+                    if(reachedSignature && COSName.CONTENTS.equals(entry.getKey()))
+                    {
+                        signatureOffset = getStandardOutput().getPos();
+                        value.accept(this);
+                        signatureLength = getStandardOutput().getPos()- signatureOffset;
+                    }
+                    else if(reachedSignature && COSName.BYTERANGE.equals(entry.getKey()))
+                    {
+                        byteRangeArray = (COSArray) entry.getValue();
+                        byteRangeOffset = getStandardOutput().getPos() + 1;
+                        value.accept(this);
+                        byteRangeLength = getStandardOutput().getPos() - 1 - byteRangeOffset;
+                        reachedSignature = false;
+                    }
+                    else if (value instanceof COSArray)
+                    {
+                        writeArray((COSArray) value);
+                    }
+                    else
+                    {
+                        value.accept(this);
+                    }
+                }
+                getStandardOutput().writeEOL();
+
+            }
+            else
+            {
+                //then we won't write anything, there are a couple cases
+                //were the value of an entry in the COSDictionary will
+                //be a dangling reference that points to nothing
+                //so we will just not write out the entry if that is the case
+            }
+        }
+        getStandardOutput().write(DICT_CLOSE);
+        getStandardOutput().writeEOL();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void visitFromDocument(COSDocument doc)
+│  Kind: Public Method
+│  Complexity: 6 | LOC: 46 | Params: 1
+│  Body:
+    public void visitFromDocument(COSDocument doc) throws IOException
+    {
+        if(!incrementalUpdate)
+        {
+            doWriteHeader(doc);
+        }
+        else
+        {
+            // Sometimes the original file will be missing a newline at the end
+            // In order to avoid having %%EOF the first object on the same line
+            // as the %%EOF, we put a newline here. If there's already one at
+            // the end of the file, an extra one won't hurt. PDFBOX-1051
+            getStandardOutput().writeCRLF();
+        }
+
+        if (isCompress())
+        {
+            doWriteBodyCompressed(doc);
+        }
+        else
+        {
+            doWriteBody(doc);
+        }
+
+        if(incrementalUpdate || doc.isXRefStream())
+        {
+            doWriteXRefInc(doc);
+        }
+        else
+        {
+            doWriteXRefTable();
+            doWriteTrailer(doc);
+        }
+
+        // write endof
+        getStandardOutput().write(STARTXREF);
+        getStandardOutput().writeEOL();
+        getStandardOutput().write(String.valueOf(getStartxref()).getBytes(StandardCharsets.ISO_8859_1));
+        getStandardOutput().writeEOL();
+        getStandardOutput().write(EOF);
+        getStandardOutput().writeEOL();
+
+        if (incrementalUpdate)
+        {
+            if (signatureOffset == 0 || byteRangeOffset == 0)
+            {
+                doWriteIncrement();
+            }
+            else
+            {
+                doWriteSignature();
+            }
+        }
+
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void visitFromFloat(COSFloat obj)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void visitFromFloat(COSFloat obj) throws IOException
+    {
+        obj.writePDF( getStandardOutput() );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void visitFromInt(COSInteger obj)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void visitFromInt(COSInteger obj) throws IOException
+    {
+        obj.writePDF( getStandardOutput() );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void visitFromName(COSName obj)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void visitFromName(COSName obj) throws IOException
+    {
+        obj.writePDF( getStandardOutput() );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void visitFromNull(COSNull obj)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void visitFromNull(COSNull obj) throws IOException
+    {
+        obj.writePDF(getStandardOutput());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void visitFromStream(COSStream obj)
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 31 | Params: 1
+│  Body:
+    public void visitFromStream(COSStream obj) throws IOException
+    {
+        if (willEncrypt)
+        {
+            pdDocument.getEncryption().getSecurityHandler()
+                .encryptStream(obj, currentObjectKey.getNumber(), currentObjectKey.getGeneration());
+        }
+
+        InputStream input = null;
+        try
+        {
+            // write the stream content
+            visitFromDictionary(obj);
+            getStandardOutput().write(STREAM);
+            getStandardOutput().writeCRLF();
+            if (obj.hasData())
+            {
+                input = obj.createRawInputStream();
+                IOUtils.copy(input, getStandardOutput());
+            }
+            getStandardOutput().writeCRLF();
+            getStandardOutput().write(ENDSTREAM);
+            getStandardOutput().writeEOL();
+        }
+        finally
+        {
+            if (input != null)
+            {
+                input.close();
+            }
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void visitFromString(COSString obj)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 12 | Params: 1
+│  Body:
+    public void visitFromString(COSString obj) throws IOException
+    {
+        if (willEncrypt)
+        {
+            pdDocument.getEncryption().getSecurityHandler().encryptString(
+                    obj,
+                    currentObjectKey.getNumber(),
+                    currentObjectKey.getGeneration());
+        }
+        COSWriter.writeString(obj, getStandardOutput());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void writeReference(COSBase obj)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 9 | Params: 1
+│  Body:
+    public void writeReference(COSBase obj) throws IOException
+    {
+            COSObjectKey key = getObjectKey(obj);
+            getStandardOutput().write(String.valueOf(key.getNumber()).getBytes(StandardCharsets.ISO_8859_1));
+            getStandardOutput().write(SPACE);
+            getStandardOutput().write(String.valueOf(key.getGeneration()).getBytes(StandardCharsets.ISO_8859_1));
+            getStandardOutput().write(SPACE);
+            getStandardOutput().write(REFERENCE);
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdfwriter.COSWriter in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdfwriter/COSWriterTest.java
+
+Where org/apache/pdfbox/pdfwriter is the package with dots replaced by slashes:
+org.apache.pdfbox.pdfwriter → org/apache/pdfbox/pdfwriter
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly COSWriterTest.java

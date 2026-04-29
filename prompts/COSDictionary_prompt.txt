@@ -1,0 +1,1342 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.cos.COSDictionary
+PACKAGE: org.apache.pdfbox.cos
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] String getString(COSName key)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 1
+│  Body:
+    public String getString(COSName key)
+    {
+        String retval = null;
+        COSBase value = getDictionaryObject(key);
+        if (value instanceof COSString)
+        {
+            retval = ((COSString) value).getString();
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSStream getCOSStream(COSName key)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public COSStream getCOSStream(COSName key)
+    {
+        COSBase base = getDictionaryObject(key);
+        if (base instanceof COSStream)
+        {
+            return (COSStream) base;
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSArray getCOSArray(COSName key)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public COSArray getCOSArray(COSName key)
+    {
+        COSBase array = getDictionaryObject(key);
+        if (array instanceof COSArray)
+        {
+            return (COSArray) array;
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getInt(COSName key,int defaultValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public int getInt(COSName key, int defaultValue)
+    {
+        return getInt(key, null, defaultValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setString(COSName key,String value)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 2
+│  Body:
+    public void setString(COSName key, String value)
+    {
+        COSString name = null;
+        if (value != null)
+        {
+            name = new COSString(value);
+        }
+        setItem(key, name);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setItem(COSName key,COSBase value)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 22 | Params: 2
+│  Body:
+    public void setItem(COSName key, COSBase value)
+    {
+        if (value == null)
+        {
+            removeItem(key);
+        }
+        else
+        {
+            // wrap indirect objects
+            if ((value instanceof COSDictionary || value instanceof COSArray) && !value.isDirect()
+                    && value.getKey() != null)
+            {
+                COSObject cosObject = new COSObject(value, value.getKey());
+                items.put(key, cosObject);
+                getUpdateState().update(cosObject);
+            }
+            else
+            {
+                items.put(key, value);
+                getUpdateState().update(value);
+            }
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setInt(COSName key,int value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setInt(COSName key, int value)
+    {
+        setItem(key, COSInteger.get(value));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSDictionary getCOSDictionary(COSName key)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public COSDictionary getCOSDictionary(COSName key)
+    {
+        COSBase dictionary = getDictionaryObject(key);
+        if (dictionary instanceof COSDictionary)
+        {
+            return (COSDictionary) dictionary;
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSName getCOSName(COSName key)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public COSName getCOSName(COSName key)
+    {
+        COSBase name = getDictionaryObject(key);
+        if (name instanceof COSName)
+        {
+            return (COSName) name;
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] String getNameAsString(COSName key)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 14 | Params: 1
+│  Body:
+    public String getNameAsString(COSName key)
+    {
+        String retval = null;
+        COSBase name = getDictionaryObject(key);
+        if (name instanceof COSName)
+        {
+            retval = ((COSName) name).getName();
+        }
+        else if (name instanceof COSString)
+        {
+            retval = ((COSString) name).getString();
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSBase getItem(COSName key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public COSBase getItem(COSName key)
+    {
+        return items.get(key);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLong(COSName key,long value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 2
+│  Body:
+    public void setLong(COSName key, long value)
+    {
+        COSInteger intVal = COSInteger.get(value);
+        setItem(key, intVal);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean containsKey(COSName name)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public boolean containsKey(COSName name)
+    {
+        return this.items.containsKey(name);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getInt(COSName key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public int getInt(COSName key)
+    {
+        return getInt(key, -1);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] long getLong(COSName key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public long getLong(COSName key)
+    {
+        return getLong(key, -1L);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSDictionary()
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public COSDictionary()
+    {
+        updateState = new COSUpdateState(this);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getString(COSName key,String defaultValue)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 2
+│  Body:
+    public String getString(COSName key, String defaultValue)
+    {
+        String retval = getString(key);
+        if (retval == null)
+        {
+            retval = defaultValue;
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getFloat(COSName key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public float getFloat(COSName key)
+    {
+        return getFloat(key, -1);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setFlag(COSName field,int bitFlag,boolean value)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 13 | Params: 3
+│  Body:
+    public void setFlag(COSName field, int bitFlag, boolean value)
+    {
+        int currentFlags = getInt(field, 0);
+        if (value)
+        {
+            currentFlags = currentFlags | bitFlag;
+        }
+        else
+        {
+            currentFlags &= ~bitFlag;
+        }
+        setInt(field, currentFlags);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setName(COSName key,String value)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 2
+│  Body:
+    public void setName(COSName key, String value)
+    {
+        COSName name = null;
+        if (value != null)
+        {
+            name = COSName.getPDFName(value);
+        }
+        setItem(key, name);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getFloat(COSName key,float defaultValue)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 2
+│  Body:
+    public float getFloat(COSName key, float defaultValue)
+    {
+        float retval = defaultValue;
+        COSBase obj = getDictionaryObject(key);
+        if (obj instanceof COSNumber)
+        {
+            retval = ((COSNumber) obj).floatValue();
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean getBoolean(COSName key,boolean defaultValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public boolean getBoolean(COSName key, boolean defaultValue)
+    {
+        return getBoolean(key, null, defaultValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setItem(COSName key,COSObjectable value)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 2
+│  Body:
+    public void setItem(COSName key, COSObjectable value)
+    {
+        COSBase base = null;
+        if (value != null)
+        {
+            base = value.getCOSObject();
+        }
+        setItem(key, base);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBoolean(COSName key,boolean value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setBoolean(COSName key, boolean value)
+    {
+        setItem(key, COSBoolean.getBoolean(value));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSDictionary asUnmodifiableDictionary()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public COSDictionary asUnmodifiableDictionary()
+    {
+        return new UnmodifiableCOSDictionary(this);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSBase getDictionaryObject(COSName firstKey,COSName secondKey)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 2
+│  Body:
+    public COSBase getDictionaryObject(COSName firstKey, COSName secondKey)
+    {
+        COSBase retval = getDictionaryObject(firstKey);
+        if (retval == null && secondKey != null)
+        {
+            retval = getDictionaryObject(secondKey);
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] COSBase getDictionaryObject(COSName key)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 13 | Params: 1
+│  Body:
+    public COSBase getDictionaryObject(COSName key)
+    {
+        COSBase retval = items.get(key);
+        if (retval instanceof COSObject)
+        {
+            retval = ((COSObject) retval).getObject();
+        }
+        if (retval instanceof COSNull)
+        {
+            retval = null;
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Set<COSName> keySet()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Set<COSName> keySet()
+    {
+        return items.keySet();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getFloat(String key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public float getFloat(String key)
+    {
+        return getFloat(COSName.getPDFName(key), -1);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getString(String key,String defaultValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public String getString(String key, String defaultValue)
+    {
+        return getString(COSName.getPDFName(key), defaultValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getInt(String key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public int getInt(String key)
+    {
+        return getInt(COSName.getPDFName(key), -1);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getString(String key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public String getString(String key)
+    {
+        return getString(COSName.getPDFName(key));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean getBoolean(String key,boolean defaultValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public boolean getBoolean(String key, boolean defaultValue)
+    {
+        return getBoolean(COSName.getPDFName(key), defaultValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFloat(String key,float value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setFloat(String key, float value)
+    {
+        setFloat(COSName.getPDFName(key), value);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setString(String key,String value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setString(String key, String value)
+    {
+        setString(COSName.getPDFName(key), value);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setInt(String key,int value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setInt(String key, int value)
+    {
+        setInt(COSName.getPDFName(key), value);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBoolean(String key,boolean value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setBoolean(String key, boolean value)
+    {
+        setItem(COSName.getPDFName(key), COSBoolean.getBoolean(value));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean getFlag(COSName field,int bitFlag)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 2
+│  Body:
+    public boolean getFlag(COSName field, int bitFlag)
+    {
+        int ff = getInt(field, 0);
+        return (ff & bitFlag) == bitFlag;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Calendar getDate(COSName key)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public Calendar getDate(COSName key)
+    {
+        COSBase base = getDictionaryObject(key);
+        if (base instanceof COSString)
+        {
+            return DateConverter.toCalendar((COSString) base);
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getNameAsString(COSName key,String defaultValue)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 2
+│  Body:
+    public String getNameAsString(COSName key, String defaultValue)
+    {
+        String retval = getNameAsString(key);
+        if (retval == null)
+        {
+            retval = defaultValue;
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFloat(COSName key,float value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 2
+│  Body:
+    public void setFloat(COSName key, float value)
+    {
+        COSFloat fltVal = new COSFloat(value);
+        setItem(key, fltVal);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDate(COSName key,Calendar date)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setDate(COSName key, Calendar date)
+    {
+        setString(key, DateConverter.toString(date));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSDictionary getCOSDictionary(COSName firstKey,COSName secondKey)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 2
+│  Body:
+    public COSDictionary getCOSDictionary(COSName firstKey, COSName secondKey)
+    {
+        COSBase dictionary = getDictionaryObject(firstKey, secondKey);
+        if (dictionary instanceof COSDictionary)
+        {
+            return (COSDictionary) dictionary;
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int size()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public int size()
+    {
+        return items.size();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSName getCOSName(COSName key,COSName defaultValue)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 2
+│  Body:
+    public COSName getCOSName(COSName key, COSName defaultValue)
+    {
+        COSBase name = getDictionaryObject(key);
+        if (name instanceof COSName)
+        {
+            return (COSName) name;
+        }
+        return defaultValue;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Set<Map.Entry<COSName,COSBase>> entrySet()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Set<Map.Entry<COSName, COSBase>> entrySet()
+    {
+        return items.entrySet();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void removeItem(COSName key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void removeItem(COSName key)
+    {
+        items.remove(key);
+        getUpdateState().update();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Collection<COSBase> getValues()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Collection<COSBase> getValues()
+    {
+        return items.values();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSObject getCOSObject(COSName key)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public COSObject getCOSObject(COSName key)
+    {
+        COSBase object = getItem(key);
+        if (object instanceof COSObject)
+        {
+            return (COSObject) object;
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSBase getDictionaryObject(String key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public COSBase getDictionaryObject(String key)
+    {
+        return getDictionaryObject(COSName.getPDFName(key));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setItem(String key,COSObjectable value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setItem(String key, COSObjectable value)
+    {
+        setItem(COSName.getPDFName(key), value);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getFloat(String key,float defaultValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public float getFloat(String key, float defaultValue)
+    {
+        return getFloat(COSName.getPDFName(key), defaultValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getNameAsString(String key,String defaultValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public String getNameAsString(String key, String defaultValue)
+    {
+        return getNameAsString(COSName.getPDFName(key), defaultValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setName(String key,String value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setName(String key, String value)
+    {
+        setName(COSName.getPDFName(key), value);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void forEach(BiConsumer<? super COSName,? super COSBase> action)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void forEach(BiConsumer<? super COSName, ? super COSBase> action)
+    {
+        items.forEach(action);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void addAll(COSDictionary dict)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void addAll(COSDictionary dict)
+    {
+        items.putAll(dict.items);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] int getInt(COSName firstKey,COSName secondKey,int defaultValue)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 3
+│  Body:
+    public int getInt(COSName firstKey, COSName secondKey, int defaultValue)
+    {
+        int retval = defaultValue;
+        COSBase obj = getDictionaryObject(firstKey, secondKey);
+        if (obj instanceof COSNumber)
+        {
+            retval = ((COSNumber) obj).intValue();
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] boolean getBoolean(COSName firstKey,COSName secondKey,boolean defaultValue)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 3
+│  Body:
+    public boolean getBoolean(COSName firstKey, COSName secondKey, boolean defaultValue)
+    {
+        boolean retval = defaultValue;
+        COSBase bool = getDictionaryObject(firstKey, secondKey);
+        if (bool instanceof COSBoolean)
+        {
+            retval = bool == COSBoolean.TRUE;
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSDictionary(COSDictionary dict)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public COSDictionary(COSDictionary dict)
+    {
+        updateState = new COSUpdateState(this);
+        addAll(dict);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void getIndirectObjectKeys(Collection<COSObjectKey> indirectObjects)
+│  Kind: Public Method
+│  Complexity: 11 | LOC: 45 | Params: 1
+│  Body:
+    public void getIndirectObjectKeys(Collection<COSObjectKey> indirectObjects)
+    {
+        if (indirectObjects == null)
+        {
+            return;
+        }
+        COSObjectKey key = getKey();
+        if (key != null)
+        {
+            // avoid endless recursions
+            if (indirectObjects.contains(key))
+            {
+                return;
+            }
+            else
+            {
+                indirectObjects.add(key);
+            }
+        }
+        for (Entry<COSName, COSBase> entry : items.entrySet())
+        {
+            COSBase cosBase = entry.getValue();
+            COSObjectKey cosBaseKey = cosBase != null ? cosBase.getKey() : null;
+            // avoid endless recursions
+            if (COSName.PARENT.equals(entry.getKey())
+                    || (cosBaseKey != null && indirectObjects.contains(cosBaseKey)))
+            {
+                continue;
+            }
+            if (cosBase instanceof COSObject)
+            {
+                // dereference object
+                cosBase = ((COSObject) cosBase).getObject();
+            }
+            if (cosBase instanceof COSDictionary)
+            {
+                // descend to included dictionary to collect all included indirect objects
+                ((COSDictionary) cosBase).getIndirectObjectKeys(indirectObjects);
+            }
+            else if (cosBase instanceof COSArray)
+            {
+                // descend to included array to collect all included indirect objects
+                ((COSArray) cosBase).getIndirectObjectKeys(indirectObjects);
+            }
+            else if (cosBaseKey != null)
+            {
+                // add key for all indirect objects other than COSDictionary/COSArray
+                indirectObjects.add(cosBaseKey);
+            }
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void accept(ICOSVisitor visitor)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public void accept(ICOSVisitor visitor) throws IOException
+    {
+        visitor.visitFromDictionary(this);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void clear()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public void clear()
+    {
+        items.clear();
+        getUpdateState().update();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String toString()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 13 | Params: 0
+│  Body:
+    public String toString()
+    {
+        try
+        {
+            return getDictionaryString(this, new ArrayList<>());
+        }
+        catch (IOException e)
+        {
+            LOG.debug("An exception occurred trying - returning error message instead", e);
+            return "COSDictionary{" + e.getMessage() + "}";
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getNameAsString(String key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public String getNameAsString(String key)
+    {
+        return getNameAsString(COSName.getPDFName(key));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean containsValue(Object value)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 1
+│  Body:
+    public boolean containsValue(Object value)
+    {
+        boolean contains = items.containsValue(value);
+        if (!contains && value instanceof COSObject)
+        {
+            contains = items.containsValue(((COSObject) value).getObject());
+        }
+        return contains;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] COSName getKeyForValue(Object value)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 14 | Params: 1
+│  Body:
+    public COSName getKeyForValue(Object value)
+    {
+        for (Map.Entry<COSName, COSBase> entry : items.entrySet())
+        {
+            Object nextValue = entry.getValue();
+            if (nextValue.equals(value)
+                    || (nextValue instanceof COSObject && ((COSObject) nextValue).getObject()
+                            .equals(value)))
+            {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean containsKey(String name)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public boolean containsKey(String name)
+    {
+        return containsKey(COSName.getPDFName(name));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSUpdateState getUpdateState()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public COSUpdateState getUpdateState()
+    {
+        return updateState;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getInt(COSName firstKey,COSName secondKey)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public int getInt(COSName firstKey, COSName secondKey)
+    {
+        return getInt(firstKey, secondKey, -1);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSBase getItem(COSName firstKey,COSName secondKey)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 2
+│  Body:
+    public COSBase getItem(COSName firstKey, COSName secondKey)
+    {
+        COSBase retval = getItem(firstKey);
+        if (retval == null && secondKey != null)
+        {
+            retval = getItem(secondKey);
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] long getLong(COSName key,long defaultValue)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 2
+│  Body:
+    public long getLong(COSName key, long defaultValue)
+    {
+        long retval = defaultValue;
+        COSBase obj = getDictionaryObject(key);
+        if (obj instanceof COSNumber)
+        {
+            retval = ((COSNumber) obj).longValue();
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getEmbeddedString(COSName embedded,COSName key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public String getEmbeddedString(COSName embedded, COSName key)
+    {
+        return getEmbeddedString(embedded, key, null);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Calendar getEmbeddedDate(COSName embedded,COSName key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public Calendar getEmbeddedDate(COSName embedded, COSName key)
+    {
+        return getEmbeddedDate(embedded, key, null);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getEmbeddedInt(COSName embeddedDictionary,COSName key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public int getEmbeddedInt(COSName embeddedDictionary, COSName key)
+    {
+        return getEmbeddedInt(embeddedDictionary, key, -1);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setEmbeddedString(COSName embedded,COSName key,String value)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 13 | Params: 3
+│  Body:
+    public void setEmbeddedString(COSName embedded, COSName key, String value)
+    {
+        COSDictionary dic = getCOSDictionary(embedded);
+        if (dic == null && value != null)
+        {
+            dic = new COSDictionary();
+            setItem(embedded, dic);
+        }
+        if (dic != null)
+        {
+            dic.setString(key, value);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setEmbeddedDate(COSName embedded,COSName key,Calendar date)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 13 | Params: 3
+│  Body:
+    public void setEmbeddedDate(COSName embedded, COSName key, Calendar date)
+    {
+        COSDictionary dic = getCOSDictionary(embedded);
+        if (dic == null && date != null)
+        {
+            dic = new COSDictionary();
+            setItem(embedded, dic);
+        }
+        if (dic != null)
+        {
+            dic.setDate(key, date);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setEmbeddedInt(COSName embeddedDictionary,COSName key,int value)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 3
+│  Body:
+    public void setEmbeddedInt(COSName embeddedDictionary, COSName key, int value)
+    {
+        COSDictionary embedded = getCOSDictionary(embeddedDictionary);
+        if (embedded == null)
+        {
+            embedded = new COSDictionary();
+            setItem(embeddedDictionary, embedded);
+        }
+        embedded.setInt(key, value);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Calendar getDate(String key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public Calendar getDate(String key)
+    {
+        return getDate(COSName.getPDFName(key));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Calendar getDate(String key,Calendar defaultValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public Calendar getDate(String key, Calendar defaultValue)
+    {
+        return getDate(COSName.getPDFName(key), defaultValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Calendar getDate(COSName key,Calendar defaultValue)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 2
+│  Body:
+    public Calendar getDate(COSName key, Calendar defaultValue)
+    {
+        Calendar retval = getDate(key);
+        if (retval == null)
+        {
+            retval = defaultValue;
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] Calendar getEmbeddedDate(COSName embedded,COSName key,Calendar defaultValue)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 3
+│  Body:
+    public Calendar getEmbeddedDate(COSName embedded, COSName key, Calendar defaultValue)
+    {
+        COSDictionary eDic = getCOSDictionary(embedded);
+        return eDic != null ? eDic.getDate(key, defaultValue) : defaultValue;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] int getEmbeddedInt(COSName embeddedDictionary,COSName key,int defaultValue)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 3
+│  Body:
+    public int getEmbeddedInt(COSName embeddedDictionary, COSName key, int defaultValue)
+    {
+        COSDictionary embedded = getCOSDictionary(embeddedDictionary);
+        return embedded != null ? embedded.getInt(key, defaultValue) : defaultValue;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] String getEmbeddedString(COSName embedded,COSName key,String defaultValue)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 3
+│  Body:
+    public String getEmbeddedString(COSName embedded, COSName key, String defaultValue)
+    {
+        COSDictionary eDic = getCOSDictionary(embedded);
+        return eDic != null ? eDic.getString(key, defaultValue) : defaultValue;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void getIndirectObjectKeys(List<COSObjectKey> indirectObjects)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void getIndirectObjectKeys(List<COSObjectKey> indirectObjects)
+    {
+        getIndirectObjectKeys((Collection<COSObjectKey>) indirectObjects);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getInt(String key,int defaultValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public int getInt(String key, int defaultValue)
+    {
+        return getInt(COSName.getPDFName(key), defaultValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSBase getItem(String key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public COSBase getItem(String key)
+    {
+        return getItem(COSName.getPDFName(key));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] long getLong(String key)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public long getLong(String key)
+    {
+        return getLong(COSName.getPDFName(key), -1L);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] long getLong(String key,long defaultValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public long getLong(String key, long defaultValue)
+    {
+        return getLong(COSName.getPDFName(key), defaultValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] COSBase getObjectFromPath(String objPath)
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 18 | Params: 1
+│  Body:
+    public COSBase getObjectFromPath(String objPath)
+    {
+        String[] path = objPath.split(PATH_SEPARATOR);
+        COSBase retval = this;
+        for (String pathString : path)
+        {
+            if (retval instanceof COSArray)
+            {
+                int idx = Integer.parseInt(pathString.replace("\\[", "").replace("\\]", ""));
+                retval = ((COSArray) retval).getObject(idx);
+            }
+            else if (retval instanceof COSDictionary)
+            {
+                retval = ((COSDictionary) retval).getDictionaryObject(pathString);
+            }
+        }
+        return retval;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDate(String key,Calendar date)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setDate(String key, Calendar date)
+    {
+        setDate(COSName.getPDFName(key), date);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setItem(String key,COSBase value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setItem(String key, COSBase value)
+    {
+        setItem(COSName.getPDFName(key), value);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLong(String key,long value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 2
+│  Body:
+    public void setLong(String key, long value)
+    {
+        setLong(COSName.getPDFName(key), value);
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.cos.COSDictionary in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/cos/COSDictionaryTest.java
+
+Where org/apache/pdfbox/cos is the package with dots replaced by slashes:
+org.apache.pdfbox.cos → org/apache/pdfbox/cos
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly COSDictionaryTest.java

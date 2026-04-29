@@ -1,0 +1,552 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.font.PDTrueTypeFont
+PACKAGE: org.apache.pdfbox.pdmodel.font
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [COMPLEX] PDTrueTypeFont(COSDictionary fontDictionary)
+│  Kind: Public Constructor
+│  Complexity: 7 | LOC: 45 | Params: 1
+│  Body:
+    public PDTrueTypeFont(COSDictionary fontDictionary) throws IOException
+    {
+        super(fontDictionary);
+
+        TrueTypeFont ttfFont = null;
+        boolean fontIsDamaged = false;
+        if (getFontDescriptor() != null)
+        {
+            PDFontDescriptor fd = super.getFontDescriptor();
+            PDStream ff2Stream = fd.getFontFile2();
+            if (ff2Stream != null)
+            {
+                RandomAccessRead view = null;
+                try
+                {
+                    view = ff2Stream.getCOSObject().createView();
+                    // embedded
+                    TTFParser ttfParser = getParser(view, true);
+                    ttfFont = ttfParser.parse(view);
+                    ttfFont.close();
+                }
+                catch (IOException e)
+                {
+                    LOG.warn("Could not read embedded TTF for font " + getBaseFont(), e);
+                    fontIsDamaged = true;
+                    IOUtils.closeQuietly(view);
+                }
+            }
+        }
+        isEmbedded = ttfFont != null;
+        isDamaged = fontIsDamaged;
+
+        // substitute
+        if (ttfFont == null)
+        {
+            FontMapping<TrueTypeFont> mapping = FontMappers.instance()
+                                                           .getTrueTypeFont(getBaseFont(),
+                                                                            getFontDescriptor());
+            ttfFont = mapping.getFont();
+
+            if (mapping.isFallback())
+            {
+                LOG.warn("Using fallback font " + ttfFont + " for " + getBaseFont());
+            }
+        }
+        otf = ttfFont instanceof OpenTypeFont && ((OpenTypeFont) ttfFont).isSupportedOTF()
+                ? (OpenTypeFont) ttfFont : null;
+        ttf = ttfFont;
+        readEncoding();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] int codeToGID(int code)
+│  Kind: Public Method
+│  Complexity: 18 | LOC: 85 | Params: 1
+│  Body:
+    public int codeToGID(int code) throws IOException
+    {
+        extractCmapTable();
+        int gid = 0;
+
+        if (!isSymbolic()) // non-symbolic
+        {
+            String name = encoding.getName(code);
+            if (".notdef".equals(name))
+            {
+                return 0;
+            }
+            else
+            {
+                // (3, 1) - (Windows, Unicode)
+                if (cmapWinUnicode != null)
+                {
+                    String unicode = GlyphList.getAdobeGlyphList().toUnicode(name);
+                    if (unicode != null)
+                    {
+                        int uni = unicode.codePointAt(0);
+                        gid = cmapWinUnicode.getGlyphId(uni);
+                    }
+                }
+
+                // (1, 0) - (Macintosh, Roman)
+                if (gid == 0 && cmapMacRoman != null)
+                {
+                    Integer macCode = INVERTED_MACOS_ROMAN.get(name);
+                    if (macCode != null)
+                    {
+                        gid = cmapMacRoman.getGlyphId(macCode);
+                    }
+                }
+
+                // 'post' table
+                if (gid == 0)
+                {
+                    gid = ttf.nameToGID(name);
+                }
+            }
+        }
+        else // symbolic
+        {
+            // PDFBOX-4755 / PDF.js #5501
+            // PDFBOX-3965: fallback for font has that the symbol flag but isn't
+            if (cmapWinUnicode != null)
+            {
+                if (encoding instanceof WinAnsiEncoding || encoding instanceof MacRomanEncoding)
+                {
+                    String name = encoding.getName(code);
+                    if (".notdef".equals(name))
+                    {
+                        return 0;
+                    }
+                    String unicode = GlyphList.getAdobeGlyphList().toUnicode(name);
+                    if (unicode != null)
+                    {
+                        int uni = unicode.codePointAt(0);
+                        gid = cmapWinUnicode.getGlyphId(uni);
+                    }
+                }
+                else
+                {
+                    gid = cmapWinUnicode.getGlyphId(code);
+                }
+            }
+
+            // (3, 0) - (Windows, Symbol)
+            if (gid == 0 && cmapWinSymbol != null)
+            {
+                gid = cmapWinSymbol.getGlyphId(code);
+                if (code >= 0 && code <= 0xFF)
+                {
+                    // the CMap may use one of the following code ranges,
+                    // so that we have to add the high byte to get the
+                    // mapped value
+                    if (gid == 0)
+                    {
+                        // F000 - F0FF
+                        gid = cmapWinSymbol.getGlyphId(code + START_RANGE_F000);
+                    }
+                    if (gid == 0)
+                    {
+                        // F100 - F1FF
+                        gid = cmapWinSymbol.getGlyphId(code + START_RANGE_F100);
+                    }
+                    if (gid == 0)
+                    {
+                        // F200 - F2FF
+                        gid = cmapWinSymbol.getGlyphId(code + START_RANGE_F200);
+                    }
+                }
+            }
+
+            // (1, 0) - (Mac, Roman)
+            if (gid == 0 && cmapMacRoman != null)
+            {
+                gid = cmapMacRoman.getGlyphId(code);
+            }
+        }
+
+        return gid;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] BoundingBox getBoundingBox()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 9 | Params: 0
+│  Body:
+    public BoundingBox getBoundingBox() throws IOException
+    {
+        if (fontBBox == null)
+        {
+            fontBBox = generateBoundingBox();
+        }
+        return fontBBox;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] FontBoxFont getFontBoxFont()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public FontBoxFont getFontBoxFont()
+    {
+        return ttf;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getHeight(int code)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 11 | Params: 1
+│  Body:
+    public float getHeight(int code) throws IOException
+    {
+        int gid = codeToGID(code);
+        GlyphData glyph = ttf.getGlyph().getGlyph(gid);
+        if (glyph != null)
+        {
+            return glyph.getBoundingBox().getHeight();
+        }
+        return 0;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getName()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public String getName()
+    {
+        return getBaseFont();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] GeneralPath getNormalizedPath(int code)
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 28 | Params: 1
+│  Body:
+    public GeneralPath getNormalizedPath(int code) throws IOException
+    {
+        GeneralPath path = null;
+        if (otf != null && otf.isPostScript())
+        {
+            path = getPathFromOutlines(code);
+        }
+        else
+        {
+            int gid = codeToGID(code);
+            path = getPath(code);
+            // Acrobat only draws GID 0 for embedded or "Standard 14" fonts, see PDFBOX-2372
+            if (gid == 0 && !isEmbedded() && !isStandard14())
+            {
+                path = null;
+            }
+        }
+        if (path == null)
+        {
+            return new GeneralPath();
+        }
+        if (ttf.getUnitsPerEm() != 1000)
+        {
+            float scale = 1000f / ttf.getUnitsPerEm();
+            // path will have to be cloned if it is cached in the future, see PDFBOX-5567
+            path.transform(AffineTransform.getScaleInstance(scale, scale));
+        }
+        return path;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] GeneralPath getPath(int code)
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 25 | Params: 1
+│  Body:
+    public GeneralPath getPath(int code) throws IOException
+    {
+        if (otf != null && otf.isPostScript())
+        {
+            GeneralPath path = getPathFromOutlines(code);
+            return path == null ? new GeneralPath() : path;
+        }
+        int gid = codeToGID(code);
+        GlyphTable glyphTable = ttf.getGlyph();
+        if (glyphTable == null)
+        {
+            // needs to be caught earlier, see PDFBOX-5587 and PDFBOX-3488
+            throw new IOException("glyf table is missing in font " + getName() +
+                    ", please report this file");
+        }
+        GlyphData glyph = glyphTable.getGlyph(gid);
+        
+        // some glyphs have no outlines (e.g. space, table, newline)
+        if (glyph == null)
+        {
+            return new GeneralPath();
+        }
+        else
+        {
+            return glyph.getPath();
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] GeneralPath getPath(String name)
+│  Kind: Public Method
+│  Complexity: 6 | LOC: 33 | Params: 1
+│  Body:
+    public GeneralPath getPath(String name) throws IOException
+    {
+        // handle glyph names and uniXXXX names
+        int gid = ttf.nameToGID(name);
+        if (gid == 0)
+        {
+            try
+            {
+                // handle GID pseudo-names
+                gid = Integer.parseInt(name);
+                if (gid > ttf.getNumberOfGlyphs())
+                {
+                    gid = 0;
+                }
+            }
+            catch (NumberFormatException e)
+            {
+                gid = 0;
+            }
+        }
+        // I'm assuming .notdef paths are not drawn, as it PDFBOX-2421
+        if (gid == 0)
+        {
+            return new GeneralPath();
+        }
+        
+        GlyphData glyph = ttf.getGlyph().getGlyph(gid);
+        if (glyph != null)
+        {
+            return glyph.getPath();
+        }
+        else
+        {
+            return new GeneralPath();
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] TrueTypeFont getTrueTypeFont()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public TrueTypeFont getTrueTypeFont()
+    {
+        return ttf;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getWidthFromFont(int code)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 12 | Params: 1
+│  Body:
+    public float getWidthFromFont(int code) throws IOException
+    {
+        int gid = codeToGID(code);
+        float width = ttf.getAdvanceWidth(gid);
+        float unitsPerEM = ttf.getUnitsPerEm();
+        if (Float.compare(unitsPerEM, 1000) != 0)
+        {
+            width *= 1000f / unitsPerEM;
+        }
+        return width;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean hasGlyph(String name)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public boolean hasGlyph(String name) throws IOException
+    {
+        int gid = ttf.nameToGID(name);
+        return !(gid == 0 || gid >= ttf.getMaximumProfile().getNumGlyphs());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean hasGlyph(int code)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public boolean hasGlyph(int code) throws IOException
+    {
+        return codeToGID(code) != 0;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isDamaged()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public boolean isDamaged()
+    {
+        return isDamaged;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isEmbedded()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public boolean isEmbedded()
+    {
+        return isEmbedded;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int readCode(InputStream in)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 1
+│  Body:
+    public int readCode(InputStream in) throws IOException
+    {
+        return in.read();
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.font.PDTrueTypeFont in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/font/PDTrueTypeFontTest.java
+
+Where org/apache/pdfbox/pdmodel/font is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel.font → org/apache/pdfbox/pdmodel/font
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDTrueTypeFontTest.java

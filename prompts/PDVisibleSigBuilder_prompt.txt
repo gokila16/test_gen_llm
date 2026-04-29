@@ -1,0 +1,614 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.interactive.digitalsignature.visible.PDVisibleSigBuilder
+PACKAGE: org.apache.pdfbox.pdmodel.interactive.digitalsignature.visible
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] PDVisibleSigBuilder()
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public PDVisibleSigBuilder()
+    {
+        pdfStructure = new PDFTemplateStructure();
+        LOG.info("PDF Structure has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void appendRawCommands(OutputStream os,String commands)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 2
+│  Body:
+    public void appendRawCommands(OutputStream os, String commands) throws IOException
+    {
+        os.write(commands.getBytes(StandardCharsets.UTF_8));
+        os.close();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void closeTemplate(PDDocument template)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void closeTemplate(PDDocument template) throws IOException
+    {
+        template.close();
+        pdfStructure.getTemplate().close();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createAcroForm(PDDocument template)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 8 | Params: 1
+│  Body:
+    public void createAcroForm(PDDocument template)
+    {
+        PDAcroForm theAcroForm = new PDAcroForm(template);
+        template.getDocumentCatalog().setAcroForm(theAcroForm);
+        pdfStructure.setAcroForm(theAcroForm);
+        LOG.info("AcroForm has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createAcroFormDictionary(PDAcroForm acroForm,PDSignatureField signatureField)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 16 | Params: 2
+│  Body:
+    public void createAcroFormDictionary(PDAcroForm acroForm, PDSignatureField signatureField)
+            throws IOException
+    {
+        @SuppressWarnings("unchecked")
+        List<PDField> acroFormFields = acroForm.getFields();
+        COSDictionary acroFormDict = acroForm.getCOSObject();
+        acroForm.setSignaturesExist(true);
+        acroForm.setAppendOnly(true);
+        acroFormDict.setDirect(true);
+        acroFormFields.add(signatureField);
+        // WTF sylfaen? 
+        acroForm.setDefaultAppearance("/sylfaen 0 Tf 0 g");
+        pdfStructure.setAcroFormFields(acroFormFields);
+        pdfStructure.setAcroFormDictionary(acroFormDict);
+        LOG.info("AcroForm dictionary has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createAffineTransform(AffineTransform affineTransform)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void createAffineTransform(AffineTransform affineTransform)
+    {
+        pdfStructure.setAffineTransform(affineTransform);
+        LOG.info("Matrix has been added");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createAppearanceDictionary(PDFormXObject holderForml,PDSignatureField signatureField)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 12 | Params: 2
+│  Body:
+    public void createAppearanceDictionary(PDFormXObject holderForml,
+                                           PDSignatureField signatureField) throws IOException
+    {
+        PDAppearanceDictionary appearance = new PDAppearanceDictionary();
+        appearance.getCOSObject().setDirect(true);
+
+        PDAppearanceStream appearanceStream = new PDAppearanceStream(holderForml.getCOSObject());
+
+        appearance.setNormalAppearance(appearanceStream);
+        signatureField.getWidgets().get(0).setAppearance(appearance);
+
+        pdfStructure.setAppearanceDictionary(appearance);
+        LOG.info("PDF appearance dictionary has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createBackgroundLayerForm(PDResources innerFormResource,PDRectangle bbox)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 11 | Params: 2
+│  Body:
+    public void createBackgroundLayerForm(PDResources innerFormResource, PDRectangle bbox)
+             throws IOException
+    {
+        // create blank n0 background layer form
+        PDFormXObject n0Form = new PDFormXObject(pdfStructure.getTemplate().getDocument().createCOSStream());
+        n0Form.setBBox(bbox);
+        n0Form.setResources(new PDResources());
+        n0Form.setFormType(1);
+        innerFormResource.put(COSName.getPDFName("n0"), n0Form);
+        LOG.info("Created background layer form");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createFormatterRectangle(int[] params)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 11 | Params: 1
+│  Body:
+    public void createFormatterRectangle(int[] params)
+    {
+        PDRectangle formatterRectangle = new PDRectangle();
+        formatterRectangle.setLowerLeftX(Math.min(params[0],params[2]));
+        formatterRectangle.setLowerLeftY(Math.min(params[1],params[3]));
+        formatterRectangle.setUpperRightX(Math.max(params[0],params[2]));
+        formatterRectangle.setUpperRightY(Math.max(params[1],params[3]));
+
+        pdfStructure.setFormatterRectangle(formatterRectangle);
+        LOG.info("Formatter rectangle has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void createHolderForm(PDResources holderFormResources,PDStream holderFormStream,PDRectangle bbox)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 11 | Params: 3
+│  Body:
+    public void createHolderForm(PDResources holderFormResources, PDStream holderFormStream,
+                                 PDRectangle bbox)
+    {
+        PDFormXObject holderForm = new PDFormXObject(holderFormStream);
+        holderForm.setResources(holderFormResources);
+        holderForm.setBBox(bbox);
+        holderForm.setFormType(1);
+        pdfStructure.setHolderForm(holderForm);
+        LOG.info("Holder form has been created");
+
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createHolderFormResources()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 7 | Params: 0
+│  Body:
+    public void createHolderFormResources()
+    {
+        PDResources holderFormResources = new PDResources();
+        pdfStructure.setHolderFormResources(holderFormResources);
+        LOG.info("Holder form resources have been created");
+
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createHolderFormStream(PDDocument template)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 7 | Params: 1
+│  Body:
+    public void createHolderFormStream(PDDocument template)
+    {
+        PDStream holderForm = new PDStream(template);
+        pdfStructure.setHolderFormStream(holderForm);
+        LOG.info("Holder form stream has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void createImageForm(PDResources imageFormResources,PDResources innerFormResource,PDStream imageFormStream,PDRectangle bbox,AffineTransform at,PDImageXObject img)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 19 | Params: 6
+│  Body:
+    public void createImageForm(PDResources imageFormResources, PDResources innerFormResource,
+                                PDStream imageFormStream, PDRectangle bbox, AffineTransform at,
+                                PDImageXObject img) throws IOException
+    {
+        PDFormXObject imageForm = new PDFormXObject(imageFormStream);
+        imageForm.setBBox(bbox);
+        imageForm.setMatrix(at);
+        imageForm.setResources(imageFormResources);
+        imageForm.setFormType(1);
+
+        imageFormResources.getCOSObject().setDirect(true);
+
+        COSName imageFormName = COSName.getPDFName("n2");
+        innerFormResource.put(imageFormName, imageForm);
+        COSName imageName = imageFormResources.add(img, "img");
+        pdfStructure.setImageForm(imageForm);
+        pdfStructure.setImageFormName(imageFormName);
+        pdfStructure.setImageName(imageName);
+        LOG.info("Created image form");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createImageFormResources()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 7 | Params: 0
+│  Body:
+    public void createImageFormResources()
+    {
+        PDResources imageFormResources = new PDResources();
+        pdfStructure.setImageFormResources(imageFormResources);
+        LOG.info("Created image form resources");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createImageFormStream(PDDocument template)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 7 | Params: 1
+│  Body:
+    public void createImageFormStream(PDDocument template)
+    {
+        PDStream imageFormStream = new PDStream(template);
+        pdfStructure.setImageFormStream(imageFormStream);
+        LOG.info("Created image form stream");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void createInnerForm(PDResources innerFormResources,PDStream innerFormStream,PDRectangle bbox)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 11 | Params: 3
+│  Body:
+    public void createInnerForm(PDResources innerFormResources, PDStream innerFormStream,
+                                PDRectangle bbox)
+    {
+        PDFormXObject innerForm = new PDFormXObject(innerFormStream);
+        innerForm.setResources(innerFormResources);
+        innerForm.setBBox(bbox);
+        innerForm.setFormType(1);
+        pdfStructure.setInnerForm(innerForm);
+        LOG.info("Another form (inner form - it will be inside holder form) has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createInnerFormResource()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 8 | Params: 0
+│  Body:
+    public void createInnerFormResource()
+    {
+        PDResources innerFormResources = new PDResources();
+        pdfStructure.setInnerFormResources(innerFormResources);
+        LOG.info("Resources of another form (inner form - it will be inside holder form)" +
+                 "have been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createInnerFormStream(PDDocument template)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 8 | Params: 1
+│  Body:
+    public void createInnerFormStream(PDDocument template)
+    {
+        PDStream innerFormStream = new PDStream(template);
+        pdfStructure.setInnterFormStream(innerFormStream);
+        LOG.info("Stream of another form (inner form - it will be inside holder form) " +
+                 "has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createPage(PDVisibleSignDesigner properties)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 8 | Params: 1
+│  Body:
+    public void createPage(PDVisibleSignDesigner properties)
+    {
+        PDPage page = new PDPage(new PDRectangle(properties.getPageWidth(),
+                                                 properties.getPageHeight()));
+        pdfStructure.setPage(page);
+        LOG.info("PDF page has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createProcSetArray()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 12 | Params: 0
+│  Body:
+    public void createProcSetArray()
+    {
+        COSArray procSetArr = new COSArray();
+        procSetArr.add(COSName.getPDFName("PDF"));
+        procSetArr.add(COSName.getPDFName("Text"));
+        procSetArr.add(COSName.getPDFName("ImageB"));
+        procSetArr.add(COSName.getPDFName("ImageC"));
+        procSetArr.add(COSName.getPDFName("ImageI"));
+        pdfStructure.setProcSet(procSetArr);
+        LOG.info("ProcSet array has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void createSignature(PDSignatureField pdSignatureField,PDPage page,String signerName)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 16 | Params: 3
+│  Body:
+    public void createSignature(PDSignatureField pdSignatureField, PDPage page, String signerName)
+            throws IOException
+    {
+        PDSignature pdSignature = new PDSignature();
+        PDAnnotationWidget widget = pdSignatureField.getWidgets().get(0);
+        pdSignatureField.setValue(pdSignature);
+        widget.setPage(page);
+        page.getAnnotations().add(widget);
+        if (!signerName.isEmpty())
+        {
+            pdSignature.setName(signerName);
+        }
+        pdfStructure.setPdSignature(pdSignature);
+        LOG.info("PDSignature has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createSignatureField(PDAcroForm acroForm)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 7 | Params: 1
+│  Body:
+    public void createSignatureField(PDAcroForm acroForm) throws IOException
+    {
+        PDSignatureField sf = new PDSignatureField(acroForm);
+        pdfStructure.setSignatureField(sf);
+        LOG.info("Signature field has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createSignatureImage(PDDocument template,BufferedImage image)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 2
+│  Body:
+    public void createSignatureImage(PDDocument template, BufferedImage image) throws IOException
+    {
+        pdfStructure.setImage(LosslessFactory.createFromImage(template, image));
+        LOG.info("Visible Signature Image has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createSignatureRectangle(PDSignatureField signatureField,PDVisibleSignDesigner properties)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 14 | Params: 2
+│  Body:
+    public void createSignatureRectangle(PDSignatureField signatureField,
+                                         PDVisibleSignDesigner properties) throws IOException
+    {
+
+        PDRectangle rect = new PDRectangle();
+        rect.setUpperRightX(properties.getxAxis() + properties.getWidth());
+        rect.setUpperRightY(properties.getTemplateHeight() - properties.getyAxis());
+        rect.setLowerLeftY(properties.getTemplateHeight() - properties.getyAxis() -
+                           properties.getHeight());
+        rect.setLowerLeftX(properties.getxAxis());
+        signatureField.getWidgets().get(0).setRectangle(rect);
+        pdfStructure.setSignatureRectangle(rect);
+        LOG.info("Signature rectangle has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createTemplate(PDPage page)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 7 | Params: 1
+│  Body:
+    public void createTemplate(PDPage page) throws IOException
+    {
+        PDDocument template = new PDDocument();
+        template.addPage(page);
+        pdfStructure.setTemplate(template);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createVisualSignature(PDDocument template)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public void createVisualSignature(PDDocument template)
+    {
+        pdfStructure.setVisualSignature(template.getDocument());
+        LOG.info("Visible signature has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void createWidgetDictionary(PDSignatureField signatureField,PDResources holderFormResources)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 10 | Params: 2
+│  Body:
+    public void createWidgetDictionary(PDSignatureField signatureField,
+                                       PDResources holderFormResources) throws IOException
+    {
+        COSDictionary widgetDict = signatureField.getWidgets().get(0).getCOSObject();
+        widgetDict.setNeedToBeUpdated(true);
+        widgetDict.setItem(COSName.DR, holderFormResources.getCOSObject());
+
+        pdfStructure.setWidgetDictionary(widgetDict);
+        LOG.info("WidgetDictionary has been created");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDFTemplateStructure getStructure()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public PDFTemplateStructure getStructure()
+    {
+        return pdfStructure;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void injectAppearanceStreams(PDStream holderFormStream,PDStream innerFormStream,PDStream imageFormStream,COSName imageFormName,COSName imageName,COSName innerFormName,PDVisibleSignDesigner properties)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 16 | Params: 7
+│  Body:
+    public void injectAppearanceStreams(PDStream holderFormStream, PDStream innerFormStream,
+                                        PDStream imageFormStream, COSName imageFormName,
+                                        COSName imageName, COSName innerFormName,
+                                        PDVisibleSignDesigner properties) throws IOException
+    {
+        // TOD remove unsed parameter from interface??
+
+        // Use width and height of BBox as values for transformation matrix.
+        int width = (int) this.getStructure().getFormatterRectangle().getWidth();
+        int height = (int) this.getStructure().getFormatterRectangle().getHeight();
+
+        String imgFormContent    = "q " + width + " 0 0 " + height + " 0 0 cm /" + imageName.getName() + " Do Q\n";
+        String holderFormContent = "q 1 0 0 1 0 0 cm /" + innerFormName.getName() + " Do Q\n";
+        String innerFormContent  = "q 1 0 0 1 0 0 cm /n0 Do Q q 1 0 0 1 0 0 cm /" + imageFormName.getName() + " Do Q\n";
+
+        appendRawCommands(pdfStructure.getHolderFormStream().createOutputStream(), holderFormContent);
+        appendRawCommands(pdfStructure.getInnerFormStream().createOutputStream(), innerFormContent);
+        appendRawCommands(pdfStructure.getImageFormStream().createOutputStream(), imgFormContent);
+        LOG.info("Injected appearance stream to pdf");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void injectProcSetArray(PDFormXObject innerForm,PDPage page,PDResources innerFormResources,PDResources imageFormResources,PDResources holderFormResources,COSArray procSet)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 12 | Params: 6
+│  Body:
+    public void injectProcSetArray(PDFormXObject innerForm, PDPage page,
+                                   PDResources innerFormResources,  PDResources imageFormResources,
+                                   PDResources holderFormResources, COSArray procSet)
+    {
+        innerForm.getResources().getCOSObject().setItem(COSName.PROC_SET, procSet);
+        page.getCOSObject().setItem(COSName.PROC_SET, procSet);
+        innerFormResources.getCOSObject().setItem(COSName.PROC_SET, procSet);
+        imageFormResources.getCOSObject().setItem(COSName.PROC_SET, procSet);
+        holderFormResources.getCOSObject().setItem(COSName.PROC_SET, procSet);
+        LOG.info("Inserted ProcSet to PDF");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void insertInnerFormToHolderResources(PDFormXObject innerForm,PDResources holderFormResources)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 8 | Params: 2
+│  Body:
+    public void insertInnerFormToHolderResources(PDFormXObject innerForm,
+                                                PDResources holderFormResources)
+    {
+        holderFormResources.put(COSName.FRM, innerForm);
+        pdfStructure.setInnerFormName(COSName.FRM);
+        LOG.info("Now inserted inner form inside holder form");
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.interactive.digitalsignature.visible.PDVisibleSigBuilder in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible/PDVisibleSigBuilderTest.java
+
+Where org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel.interactive.digitalsignature.visible → org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDVisibleSigBuilderTest.java

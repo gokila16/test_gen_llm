@@ -1,0 +1,721 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.interactive.form.PDAcroForm
+PACKAGE: org.apache.pdfbox.pdmodel.interactive.form
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [MODERATE] void refreshAppearances()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 10 | Params: 0
+│  Body:
+    public void refreshAppearances() throws IOException
+    {
+        for (PDField field : getFieldTree())
+        {
+            if (field instanceof PDTerminalField)
+            {
+                ((PDTerminalField) field).constructAppearances();
+            }
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setNeedAppearances(Boolean value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setNeedAppearances(Boolean value)
+    {
+        dictionary.setBoolean(COSName.NEED_APPEARANCES, value);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getDefaultAppearance()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getDefaultAppearance()
+    {
+        return dictionary.getString(COSName.DA,"");
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDefaultAppearance(String daValue)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setDefaultAppearance(String daValue)
+    {
+        dictionary.setString(COSName.DA, daValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSDictionary getCOSObject()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public COSDictionary getCOSObject()
+    {
+        return dictionary;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDResources getDefaultResources()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 6 | Params: 0
+│  Body:
+    public PDResources getDefaultResources()
+    {
+        COSDictionary dr = dictionary.getCOSDictionary(COSName.DR);
+        return dr != null ? new PDResources(dr, document.getResourceCache(), directFontCache)
+                : null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDefaultResources(PDResources dr)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setDefaultResources(PDResources dr)
+    {
+        dictionary.setItem(COSName.DR, dr);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDAcroForm(PDDocument doc,COSDictionary form)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 5 | Params: 2
+│  Body:
+    public PDAcroForm(PDDocument doc, COSDictionary form)
+    {
+        document = doc;
+        dictionary = form;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDAcroForm(PDDocument doc)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 6 | Params: 1
+│  Body:
+    public PDAcroForm(PDDocument doc)
+    {
+        document = doc;
+        dictionary = new COSDictionary();
+        dictionary.setItem(COSName.FIELDS, new COSArray());
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] FDFDocument exportFDF()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 19 | Params: 0
+│  Body:
+    public FDFDocument exportFDF() throws IOException
+    {
+        FDFDocument fdf = new FDFDocument();
+        FDFCatalog catalog = fdf.getCatalog();
+        FDFDictionary fdfDict = new FDFDictionary();
+        catalog.setFDF(fdfDict);
+
+        List<PDField> fields = getFields();
+        List<FDFField> fdfFields = new ArrayList<>(fields.size());
+        for (PDField field : fields)
+        {
+            fdfFields.add(field.exportFDF());
+        }
+
+        fdfDict.setID(document.getDocument().getDocumentID());
+
+        if (!fdfFields.isEmpty())
+        {
+            fdfDict.setFields(fdfFields);
+        }
+        return fdf;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void flatten()
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 14 | Params: 0
+│  Body:
+    public void flatten() throws IOException
+    {
+        // for dynamic XFA forms there is no flatten as this would mean to do a rendering
+        // from the XFA content into a static PDF.
+        if (xfaIsDynamic())
+        {
+            LOG.warn("Flatten for a dynamix XFA form is not supported");
+            return;
+        }
+
+        List<PDField> fields = new ArrayList<>();
+        for (PDField field: getFieldTree())
+        {
+            fields.add(field);
+        }
+        flatten(fields, false);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] void flatten(List<PDField> fields,boolean refreshAppearances)
+│  Kind: Public Method
+│  Complexity: 10 | LOC: 60 | Params: 2
+│  Body:
+    public void flatten(List<PDField> fields, boolean refreshAppearances) throws IOException
+    {
+        // Nothing to flatten if there are no fields provided
+        if (fields.isEmpty())
+        {
+            return;
+        }
+
+        if (!refreshAppearances && getNeedAppearances())
+        {
+            LOG.warn("acroForm.getNeedAppearances() returns true, " +
+                     "visual field appearances may not have been set");
+            LOG.warn("call acroForm.refreshAppearances() or " +
+                     "use the flatten() method with refreshAppearances parameter");
+        }
+
+        // for dynamic XFA forms there is no flatten as this would mean to do a rendering
+        // from the XFA content into a static PDF.
+        if (xfaIsDynamic())
+        {
+            LOG.warn("Flatten for a dynamix XFA form is not supported");
+            return;
+        }
+
+        // refresh the appearances if set
+        if (refreshAppearances)
+        {
+            refreshAppearances(fields);
+        }
+
+        PDPageTree pages = document.getPages();
+        Map<COSDictionary,Set<COSDictionary>> pagesWidgetsMap = buildPagesWidgetsMap(fields, pages);
+
+        // preserve all non widget annotations
+        for (PDPage page : pages)
+        {
+            Set<COSDictionary> widgetsForPageMap = pagesWidgetsMap.get(page.getCOSObject());
+
+            // indicates if the original content stream
+            // has been wrapped in a q...Q pair.
+            boolean isContentStreamWrapped = false;
+
+            List<PDAnnotation> annotations = new ArrayList<>();
+
+            for (PDAnnotation annotation: page.getAnnotations())
+            {                
+                if (widgetsForPageMap == null || !widgetsForPageMap.contains(annotation.getCOSObject()))
+                {
+                    annotations.add(annotation);
+                }
+                else if (isVisibleAnnotation(annotation))
+                {
+                    try (PDPageContentStream contentStream = new PDPageContentStream(
+                            document, page, AppendMode.APPEND, true, !isContentStreamWrapped))
+                    {
+                        isContentStreamWrapped = true;
+
+                        PDAppearanceStream appearanceStream = annotation.getNormalAppearanceStream();
+
+                        PDFormXObject fieldObject = new PDFormXObject(appearanceStream.getCOSObject());
+
+                        contentStream.saveGraphicsState();
+
+                        // see https://stackoverflow.com/a/54091766/1729265 for an explanation
+                        // of the steps required
+                        // this will transform the appearance stream form object into the rectangle of the
+                        // annotation bbox and map the coordinate systems
+                        Matrix transformationMatrix = resolveTransformationMatrix(annotation, appearanceStream);
+
+                        contentStream.transform(transformationMatrix);
+                        contentStream.drawForm(fieldObject);
+                        contentStream.restoreGraphicsState();
+                    }
+                }
+            }
+            page.setAnnotations(annotations);
+        }
+
+        // remove the fields
+        removeFields(fields);
+
+        // remove XFA for hybrid forms
+        dictionary.removeItem(COSName.XFA);
+
+        // remove SigFlags if no signature left
+        if (this.document.getSignatureDictionaries().isEmpty())
+        {
+            this.getCOSObject().removeItem(COSName.SIG_FLAGS);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] List<PDField> getCalcOrder()
+│  Kind: Public Method
+│  Complexity: 6 | LOC: 23 | Params: 0
+│  Body:
+    public List<PDField> getCalcOrder()
+    {
+        COSArray co = dictionary.getCOSArray(COSName.CO);
+        if (co == null)
+        {
+            return Collections.emptyList();
+        }
+
+        Iterable<PDField> fields = isCachingFields() ? fieldCache.values() : getFieldTree();
+
+        List<PDField> actuals = new ArrayList<>();
+        for (int i = 0; i < co.size(); i++)
+        {
+            COSBase item = co.getObject(i);
+            for (PDField field : fields)
+            {
+                if (field.getCOSObject() == item)
+                {
+                    actuals.add(field);
+                    break;
+                }
+            }
+        }
+        return actuals;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] PDField getField(String fullyQualifiedName)
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 15 | Params: 1
+│  Body:
+    public PDField getField(String fullyQualifiedName)
+    {
+        // get the field from the cache if there is one.
+        if (fieldCache != null)
+        {
+            return fieldCache.get(fullyQualifiedName);
+        }
+
+        // get the field from the field tree
+        for (PDField field : getFieldTree())
+        {
+            if (field.getFullyQualifiedName().equals(fullyQualifiedName))
+            {
+                return field;
+            }
+        }
+
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Iterator<PDField> getFieldIterator()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Iterator<PDField> getFieldIterator()
+    {
+        return new PDFieldTree(this).iterator();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDFieldTree getFieldTree()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDFieldTree getFieldTree()
+    {
+        return new PDFieldTree(this);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] List<PDField> getFields()
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 22 | Params: 0
+│  Body:
+    public List<PDField> getFields()
+    {
+        COSArray cosFields = dictionary.getCOSArray(COSName.FIELDS);
+        if (cosFields == null)
+        {
+            return Collections.emptyList();
+        }
+        List<PDField> pdFields = new ArrayList<>();
+        for (int i = 0; i < cosFields.size(); i++)
+        {
+            COSBase element = cosFields.getObject(i);
+            if (element instanceof COSDictionary)
+            {
+                PDField field = PDField.fromDictionary(this, (COSDictionary) element, null);
+                if (field != null)
+                {
+                    pdFields.add(field);
+                }
+            }
+        }
+        return new COSArrayList<>(pdFields, cosFields);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean getNeedAppearances()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean getNeedAppearances()
+    {
+        return dictionary.getBoolean(COSName.NEED_APPEARANCES, false);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getQ()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public int getQ()
+    {
+        return dictionary.getInt(COSName.Q, 0);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] ScriptingHandler getScriptingHandler()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public ScriptingHandler getScriptingHandler()
+    {
+        return scriptingHandler;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDXFAResource getXFA()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 0
+│  Body:
+    public PDXFAResource getXFA()
+    {
+        COSBase base = dictionary.getDictionaryObject(COSName.XFA);
+        return base != null ? new PDXFAResource(base) : null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean hasXFA()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean hasXFA()
+    {
+        return dictionary.containsKey(COSName.XFA);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void importFDF(FDFDocument fdf)
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 16 | Params: 1
+│  Body:
+    public void importFDF(FDFDocument fdf) throws IOException
+    {
+        List<FDFField> fields = fdf.getCatalog().getFDF().getFields();
+        if (fields != null)
+        {
+            for (FDFField field : fields)
+            {
+                FDFField fdfField = field;
+                PDField docField = getField(fdfField.getPartialFieldName());
+                if (docField != null)
+                {
+                    docField.importFDF(fdfField);
+                }
+            }
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isAppendOnly()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isAppendOnly()
+    {
+        return dictionary.getFlag(COSName.SIG_FLAGS, FLAG_APPEND_ONLY);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isCachingFields()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isCachingFields()
+    {
+        return fieldCache != null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isSignaturesExist()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isSignaturesExist()
+    {
+        return dictionary.getFlag(COSName.SIG_FLAGS, FLAG_SIGNATURES_EXIST);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void refreshAppearances(List<PDField> fields)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 10 | Params: 1
+│  Body:
+    public void refreshAppearances(List<PDField> fields) throws IOException
+    {
+        for (PDField field : fields)
+        {
+            if (field instanceof PDTerminalField)
+            {
+                ((PDTerminalField) field).constructAppearances();
+            }
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAppendOnly(boolean appendOnly)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAppendOnly(boolean appendOnly)
+    {
+        dictionary.setFlag(COSName.SIG_FLAGS, FLAG_APPEND_ONLY, appendOnly);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void setCacheFields(boolean cache)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 15 | Params: 1
+│  Body:
+    public void setCacheFields(boolean cache)
+    {
+        if (cache)
+        {
+            fieldCache = new HashMap<>();
+
+            for (PDField field : getFieldTree())
+            {
+                fieldCache.put(field.getFullyQualifiedName(), field);
+            }
+        }
+        else
+        {
+            fieldCache = null;
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setCalcOrder(List<PDField> fields)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setCalcOrder(List<PDField> fields)
+    {
+        dictionary.setItem(COSName.CO, new COSArray(fields));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFields(List<PDField> fields)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setFields(List<PDField> fields)
+    {
+        dictionary.setItem(COSName.FIELDS, new COSArray(fields));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setQ(int q)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setQ(int q)
+    {
+        dictionary.setInt(COSName.Q, q);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setScriptingHandler(ScriptingHandler scriptingHandler)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setScriptingHandler(ScriptingHandler scriptingHandler)
+    {
+        this.scriptingHandler = scriptingHandler;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setSignaturesExist(boolean signaturesExist)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setSignaturesExist(boolean signaturesExist)
+    {
+        dictionary.setFlag(COSName.SIG_FLAGS, FLAG_SIGNATURES_EXIST, signaturesExist);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setXFA(PDXFAResource xfa)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setXFA(PDXFAResource xfa)
+    {
+        dictionary.setItem(COSName.XFA, xfa);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean xfaIsDynamic()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean xfaIsDynamic()
+    {
+        return hasXFA() && getFields().isEmpty();
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.interactive.form.PDAcroForm in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/form/PDAcroFormTest.java
+
+Where org/apache/pdfbox/pdmodel/interactive/form is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel.interactive.form → org/apache/pdfbox/pdmodel/interactive/form
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDAcroFormTest.java

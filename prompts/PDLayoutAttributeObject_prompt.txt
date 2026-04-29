@@ -1,0 +1,1302 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDLayoutAttributeObject
+PACKAGE: org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] PDLayoutAttributeObject(COSDictionary dictionary)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public PDLayoutAttributeObject(COSDictionary dictionary)
+    {
+        super(dictionary);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDLayoutAttributeObject()
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDLayoutAttributeObject()
+    {
+        this.setOwner(OWNER_LAYOUT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDRectangle getBBox()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 0
+│  Body:
+    public PDRectangle getBBox()
+    {
+        COSArray array =
+            (COSArray) this.getCOSObject().getDictionaryObject(BBOX);
+        if (array != null)
+        {
+            return new PDRectangle(array);
+        }
+        return null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDGamma getBackgroundColor()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDGamma getBackgroundColor()
+    {
+        return this.getColor(BACKGROUND_COLOR);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getBaselineShift()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getBaselineShift()
+    {
+        return this.getNumber(BASELINE_SHIFT, 0.f);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getBlockAlign()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getBlockAlign()
+    {
+        return this.getName(BLOCK_ALIGN, BLOCK_ALIGN_BEFORE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getBorderColors()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Object getBorderColors()
+    {
+        return this.getColorOrFourColors(BORDER_COLOR);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getBorderStyle()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Object getBorderStyle()
+    {
+        return this.getNameOrArrayOfName(BORDER_STYLE, BORDER_STYLE_NONE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getBorderThickness()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Object getBorderThickness()
+    {
+        return this.getNumberOrArrayOfNumber(BORDER_THICKNESS, UNSPECIFIED);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDGamma getColor()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDGamma getColor()
+    {
+        return this.getColor(COLOR);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getColumnCount()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public int getColumnCount()
+    {
+        return this.getInteger(COLUMN_COUNT, 1);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getColumnGap()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Object getColumnGap()
+    {
+        return this.getNumberOrArrayOfNumber(COLUMN_GAP, UNSPECIFIED);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getColumnWidths()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Object getColumnWidths()
+    {
+        return this.getNumberOrArrayOfNumber(COLUMN_WIDTHS, UNSPECIFIED);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getEndIndent()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getEndIndent()
+    {
+        return this.getNumber(END_INDENT, 0.f);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getGlyphOrientationVertical()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 5 | Params: 0
+│  Body:
+    public String getGlyphOrientationVertical()
+    {
+        return this.getName(GLYPH_ORIENTATION_VERTICAL,
+            GLYPH_ORIENTATION_VERTICAL_AUTO);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getHeight()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Object getHeight()
+    {
+        return this.getNumberOrName(HEIGHT, HEIGHT_AUTO);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getInlineAlign()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getInlineAlign()
+    {
+        return this.getName(INLINE_ALIGN, INLINE_ALIGN_START);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getLineHeight()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Object getLineHeight()
+    {
+        return this.getNumberOrName(LINE_HEIGHT, LINE_HEIGHT_NORMAL);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getPadding()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Object getPadding()
+    {
+        return this.getNumberOrArrayOfNumber(PADDING, 0.f);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getPlacement()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getPlacement()
+    {
+        return this.getName(PLACEMENT, PLACEMENT_INLINE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getRubyAlign()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getRubyAlign()
+    {
+        return this.getName(RUBY_ALIGN, RUBY_ALIGN_DISTRIBUTE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getRubyPosition()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getRubyPosition()
+    {
+        return this.getName(RUBY_POSITION, RUBY_POSITION_BEFORE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getSpaceAfter()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getSpaceAfter()
+    {
+        return this.getNumber(SPACE_AFTER, 0.f);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getSpaceBefore()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getSpaceBefore()
+    {
+        return this.getNumber(SPACE_BEFORE, 0.f);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getStartIndent()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getStartIndent()
+    {
+        return this.getNumber(START_INDENT, 0.f);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getTBorderStyle()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Object getTBorderStyle()
+    {
+        return this.getNameOrArrayOfName(T_BORDER_STYLE, BORDER_STYLE_NONE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getTPadding()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Object getTPadding()
+    {
+        return this.getNumberOrArrayOfNumber(T_PADDING, 0.f);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getTextAlign()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getTextAlign()
+    {
+        return this.getName(TEXT_ALIGN, TEXT_ALIGN_START);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDGamma getTextDecorationColor()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDGamma getTextDecorationColor()
+    {
+        return this.getColor(TEXT_DECORATION_COLOR);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getTextDecorationThickness()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getTextDecorationThickness()
+    {
+        return this.getNumber(TEXT_DECORATION_THICKNESS);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getTextDecorationType()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getTextDecorationType()
+    {
+        return this.getName(TEXT_DECORATION_TYPE, TEXT_DECORATION_TYPE_NONE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getTextIndent()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getTextIndent()
+    {
+        return this.getNumber(TEXT_INDENT, 0.f);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Object getWidth()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Object getWidth()
+    {
+        return this.getNumberOrName(WIDTH, WIDTH_AUTO);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getWritingMode()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getWritingMode()
+    {
+        return this.getName(WRITING_MODE, WRITING_MODE_LRTB);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllBorderColors(PDGamma borderColor)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllBorderColors(PDGamma borderColor)
+    {
+        this.setColor(BORDER_COLOR, borderColor);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllBorderStyles(String borderStyle)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllBorderStyles(String borderStyle)
+    {
+        this.setName(BORDER_STYLE, borderStyle);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllBorderThicknesses(float borderThickness)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllBorderThicknesses(float borderThickness)
+    {
+        this.setNumber(BORDER_THICKNESS, borderThickness);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllBorderThicknesses(int borderThickness)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllBorderThicknesses(int borderThickness)
+    {
+        this.setNumber(BORDER_THICKNESS, borderThickness);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllColumnWidths(float columnWidth)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllColumnWidths(float columnWidth)
+    {
+        this.setNumber(COLUMN_WIDTHS, columnWidth);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllColumnWidths(int columnWidth)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllColumnWidths(int columnWidth)
+    {
+        this.setNumber(COLUMN_WIDTHS, columnWidth);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllPaddings(float padding)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllPaddings(float padding)
+    {
+        this.setNumber(PADDING, padding);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllPaddings(int padding)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllPaddings(int padding)
+    {
+        this.setNumber(PADDING, padding);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllTBorderStyles(String tBorderStyle)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllTBorderStyles(String tBorderStyle)
+    {
+        this.setName(T_BORDER_STYLE, tBorderStyle);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllTPaddings(float tPadding)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllTPaddings(float tPadding)
+    {
+        this.setNumber(T_PADDING, tPadding);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAllTPaddings(int tPadding)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAllTPaddings(int tPadding)
+    {
+        this.setNumber(T_PADDING, tPadding);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBBox(PDRectangle bbox)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 1
+│  Body:
+    public void setBBox(PDRectangle bbox)
+    {
+        String name = BBOX;
+        COSBase oldValue = this.getCOSObject().getDictionaryObject(name);
+        this.getCOSObject().setItem(name, bbox);
+        COSBase newValue = bbox == null ? null : bbox.getCOSObject();
+        this.potentiallyNotifyChanged(oldValue, newValue);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBackgroundColor(PDGamma backgroundColor)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setBackgroundColor(PDGamma backgroundColor)
+    {
+        this.setColor(BACKGROUND_COLOR, backgroundColor);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBaselineShift(float baselineShift)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setBaselineShift(float baselineShift)
+    {
+        this.setNumber(BASELINE_SHIFT, baselineShift);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBaselineShift(int baselineShift)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setBaselineShift(int baselineShift)
+    {
+        this.setNumber(BASELINE_SHIFT, baselineShift);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBlockAlign(String blockAlign)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setBlockAlign(String blockAlign)
+    {
+        this.setName(BLOCK_ALIGN, blockAlign);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBorderColors(PDFourColours borderColors)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setBorderColors(PDFourColours borderColors)
+    {
+        this.setFourColors(BORDER_COLOR, borderColors);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBorderStyles(String[] borderStyles)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setBorderStyles(String[] borderStyles)
+    {
+        this.setArrayOfName(BORDER_STYLE, borderStyles);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBorderThicknesses(float[] borderThicknesses)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setBorderThicknesses(float[] borderThicknesses)
+    {
+        this.setArrayOfNumber(BORDER_THICKNESS, borderThicknesses);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setColor(PDGamma color)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setColor(PDGamma color)
+    {
+        this.setColor(COLOR, color);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setColumnCount(int columnCount)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setColumnCount(int columnCount)
+    {
+        this.setInteger(COLUMN_COUNT, columnCount);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setColumnGap(float columnGap)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setColumnGap(float columnGap)
+    {
+        this.setNumber(COLUMN_GAP, columnGap);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setColumnGap(int columnGap)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setColumnGap(int columnGap)
+    {
+        this.setNumber(COLUMN_GAP, columnGap);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setColumnGaps(float[] columnGaps)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setColumnGaps(float[] columnGaps)
+    {
+        this.setArrayOfNumber(COLUMN_GAP, columnGaps);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setColumnWidths(float[] columnWidths)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setColumnWidths(float[] columnWidths)
+    {
+        this.setArrayOfNumber(COLUMN_WIDTHS, columnWidths);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setEndIndent(float endIndent)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setEndIndent(float endIndent)
+    {
+        this.setNumber(END_INDENT, endIndent);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setEndIndent(int endIndent)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setEndIndent(int endIndent)
+    {
+        this.setNumber(END_INDENT, endIndent);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setGlyphOrientationVertical(String glyphOrientationVertical)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setGlyphOrientationVertical(String glyphOrientationVertical)
+    {
+        this.setName(GLYPH_ORIENTATION_VERTICAL, glyphOrientationVertical);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setHeight(float height)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setHeight(float height)
+    {
+        this.setNumber(HEIGHT, height);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setHeight(int height)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setHeight(int height)
+    {
+        this.setNumber(HEIGHT, height);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setHeightAuto()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public void setHeightAuto()
+    {
+        this.setName(HEIGHT, HEIGHT_AUTO);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setInlineAlign(String inlineAlign)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setInlineAlign(String inlineAlign)
+    {
+        this.setName(INLINE_ALIGN, inlineAlign);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLineHeight(float lineHeight)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setLineHeight(float lineHeight)
+    {
+        this.setNumber(LINE_HEIGHT, lineHeight);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLineHeight(int lineHeight)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setLineHeight(int lineHeight)
+    {
+        this.setNumber(LINE_HEIGHT, lineHeight);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLineHeightAuto()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public void setLineHeightAuto()
+    {
+        this.setName(LINE_HEIGHT, LINE_HEIGHT_AUTO);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLineHeightNormal()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public void setLineHeightNormal()
+    {
+        this.setName(LINE_HEIGHT, LINE_HEIGHT_NORMAL);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setPaddings(float[] paddings)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setPaddings(float[] paddings)
+    {
+        this.setArrayOfNumber(PADDING, paddings);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setPlacement(String placement)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setPlacement(String placement)
+    {
+        this.setName(PLACEMENT, placement);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setRubyAlign(String rubyAlign)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setRubyAlign(String rubyAlign)
+    {
+        this.setName(RUBY_ALIGN, rubyAlign);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setRubyPosition(String rubyPosition)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setRubyPosition(String rubyPosition)
+    {
+        this.setName(RUBY_POSITION, rubyPosition);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setSpaceAfter(float spaceAfter)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setSpaceAfter(float spaceAfter)
+    {
+        this.setNumber(SPACE_AFTER, spaceAfter);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setSpaceAfter(int spaceAfter)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setSpaceAfter(int spaceAfter)
+    {
+        this.setNumber(SPACE_AFTER, spaceAfter);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setSpaceBefore(float spaceBefore)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setSpaceBefore(float spaceBefore)
+    {
+        this.setNumber(SPACE_BEFORE, spaceBefore);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setSpaceBefore(int spaceBefore)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setSpaceBefore(int spaceBefore)
+    {
+        this.setNumber(SPACE_BEFORE, spaceBefore);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setStartIndent(float startIndent)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setStartIndent(float startIndent)
+    {
+        this.setNumber(START_INDENT, startIndent);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setStartIndent(int startIndent)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setStartIndent(int startIndent)
+    {
+        this.setNumber(START_INDENT, startIndent);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTBorderStyles(String[] tBorderStyles)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTBorderStyles(String[] tBorderStyles)
+    {
+        this.setArrayOfName(T_BORDER_STYLE, tBorderStyles);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTPaddings(float[] tPaddings)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTPaddings(float[] tPaddings)
+    {
+        this.setArrayOfNumber(T_PADDING, tPaddings);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextAlign(String textIndent)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTextAlign(String textIndent)
+    {
+        this.setName(TEXT_ALIGN, textIndent);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextDecorationColor(PDGamma textDecorationColor)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTextDecorationColor(PDGamma textDecorationColor)
+    {
+        this.setColor(TEXT_DECORATION_COLOR, textDecorationColor);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextDecorationThickness(float textDecorationThickness)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTextDecorationThickness(float textDecorationThickness)
+    {
+        this.setNumber(TEXT_DECORATION_THICKNESS, textDecorationThickness);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextDecorationThickness(int textDecorationThickness)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTextDecorationThickness(int textDecorationThickness)
+    {
+        this.setNumber(TEXT_DECORATION_THICKNESS, textDecorationThickness);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextDecorationType(String textDecorationType)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTextDecorationType(String textDecorationType)
+    {
+        this.setName(TEXT_DECORATION_TYPE, textDecorationType);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextIndent(float textIndent)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTextIndent(float textIndent)
+    {
+        this.setNumber(TEXT_INDENT, textIndent);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextIndent(int textIndent)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTextIndent(int textIndent)
+    {
+        this.setNumber(TEXT_INDENT, textIndent);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setWidth(float width)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setWidth(float width)
+    {
+        this.setNumber(WIDTH, width);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setWidth(int width)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setWidth(int width)
+    {
+        this.setNumber(WIDTH, width);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setWidthAuto()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public void setWidthAuto()
+    {
+        this.setName(WIDTH, WIDTH_AUTO);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setWritingMode(String writingMode)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setWritingMode(String writingMode)
+    {
+        this.setName(WRITING_MODE, writingMode);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] String toString()
+│  Kind: Public Method
+│  Complexity: 40 | LOC: 208 | Params: 0
+│  Body:
+    public String toString()
+    {
+        StringBuilder sb = new StringBuilder().append(super.toString());
+        if (this.isSpecified(PLACEMENT))
+        {
+            sb.append(", Placement=").append(this.getPlacement());
+        }
+        if (this.isSpecified(WRITING_MODE))
+        {
+            sb.append(", WritingMode=").append(this.getWritingMode());
+        }
+        if (this.isSpecified(BACKGROUND_COLOR))
+        {
+            sb.append(", BackgroundColor=").append(this.getBackgroundColor());
+        }
+        if (this.isSpecified(BORDER_COLOR))
+        {
+            sb.append(", BorderColor=").append(this.getBorderColors());
+        }
+        if (this.isSpecified(BORDER_STYLE))
+        {
+            Object borderStyle = this.getBorderStyle();
+            sb.append(", BorderStyle=");
+            if (borderStyle instanceof String[])
+            {
+                sb.append(arrayToString((String[]) borderStyle));
+            }
+            else
+            {
+                sb.append(borderStyle);
+            }
+        }
+        if (this.isSpecified(BORDER_THICKNESS))
+        {
+            Object borderThickness = this.getBorderThickness();
+            sb.append(", BorderThickness=");
+            if (borderThickness instanceof float[])
+            {
+                sb.append(arrayToString((float[]) borderThickness));
+            }
+            else
+            {
+                sb.append(borderThickness);
+            }
+        }
+        if (this.isSpecified(PADDING))
+        {
+            Object padding = this.getPadding();
+            sb.append(", Padding=");
+            if (padding instanceof float[])
+            {
+                sb.append(arrayToString((float[]) padding));
+            }
+            else
+            {
+                sb.append(padding);
+            }
+        }
+        if (this.isSpecified(COLOR))
+        {
+            sb.append(", Color=").append(this.getColor());
+        }
+        if (this.isSpecified(SPACE_BEFORE))
+        {
+            sb.append(", SpaceBefore=")
+                .append(this.getSpaceBefore());
+        }
+        if (this.isSpecified(SPACE_AFTER))
+        {
+            sb.append(", SpaceAfter=")
+                .append(this.getSpaceAfter());
+        }
+        if (this.isSpecified(START_INDENT))
+        {
+            sb.append(", StartIndent=")
+                .append(this.getStartIndent());
+        }
+        if (this.isSpecified(END_INDENT))
+        {
+            sb.append(", EndIndent=")
+                .append(this.getEndIndent());
+        }
+        if (this.isSpecified(TEXT_INDENT))
+        {
+            sb.append(", TextIndent=")
+                .append(this.getTextIndent());
+        }
+        if (this.isSpecified(TEXT_ALIGN))
+        {
+            sb.append(", TextAlign=").append(this.getTextAlign());
+        }
+        if (this.isSpecified(BBOX))
+        {
+            sb.append(", BBox=").append(this.getBBox());
+        }
+        if (this.isSpecified(WIDTH))
+        {
+            sb.append(", Width=").append(this.getWidth());
+        }
+        if (this.isSpecified(HEIGHT))
+        {
+            sb.append(", Height=").append(this.getHeight());
+        }
+        if (this.isSpecified(BLOCK_ALIGN))
+        {
+            sb.append(", BlockAlign=").append(this.getBlockAlign());
+        }
+        if (this.isSpecified(INLINE_ALIGN))
+        {
+            sb.append(", InlineAlign=").append(this.getInlineAlign());
+        }
+        if (this.isSpecified(T_BORDER_STYLE))
+        {
+            Object tBorderStyle = this.getTBorderStyle();
+            sb.append(", TBorderStyle=");
+            if (tBorderStyle instanceof String[])
+            {
+                sb.append(arrayToString((String[]) tBorderStyle));
+            }
+            else
+            {
+                sb.append(tBorderStyle);
+            }
+        }
+        if (this.isSpecified(T_PADDING))
+        {
+            Object tPadding = this.getTPadding();
+            sb.append(", TPadding=");
+            if (tPadding instanceof float[])
+            {
+                sb.append(arrayToString((float[]) tPadding));
+            }
+            else
+            {
+                sb.append(tPadding);
+            }
+        }
+        if (this.isSpecified(BASELINE_SHIFT))
+        {
+            sb.append(", BaselineShift=")
+                .append(this.getBaselineShift());
+        }
+        if (this.isSpecified(LINE_HEIGHT))
+        {
+            sb.append(", LineHeight=").append(this.getLineHeight());
+        }
+        if (this.isSpecified(TEXT_DECORATION_COLOR))
+        {
+            sb.append(", TextDecorationColor=")
+                .append(this.getTextDecorationColor());
+        }
+        if (this.isSpecified(TEXT_DECORATION_THICKNESS))
+        {
+            sb.append(", TextDecorationThickness=")
+                .append(this.getTextDecorationThickness());
+        }
+        if (this.isSpecified(TEXT_DECORATION_TYPE))
+        {
+            sb.append(", TextDecorationType=")
+                .append(this.getTextDecorationType());
+        }
+        if (this.isSpecified(RUBY_ALIGN))
+        {
+            sb.append(", RubyAlign=").append(this.getRubyAlign());
+        }
+        if (this.isSpecified(RUBY_POSITION))
+        {
+            sb.append(", RubyPosition=").append(this.getRubyPosition());
+        }
+        if (this.isSpecified(GLYPH_ORIENTATION_VERTICAL))
+        {
+            sb.append(", GlyphOrientationVertical=")
+                .append(this.getGlyphOrientationVertical());
+        }
+        if (this.isSpecified(COLUMN_COUNT))
+        {
+            sb.append(", ColumnCount=")
+                .append(this.getColumnCount());
+        }
+        if (this.isSpecified(COLUMN_GAP))
+        {
+            Object columnGap = this.getColumnGap();
+            sb.append(", ColumnGap=");
+            if (columnGap instanceof float[])
+            {
+                sb.append(arrayToString((float[]) columnGap));
+            }
+            else
+            {
+                sb.append(columnGap);
+            }
+        }
+        if (this.isSpecified(COLUMN_WIDTHS))
+        {
+            Object columnWidth = this.getColumnWidths();
+            sb.append(", ColumnWidths=");
+            if (columnWidth instanceof float[])
+            {
+                sb.append(arrayToString((float[]) columnWidth));
+            }
+            else
+            {
+                sb.append(columnWidth);
+            }
+        }
+        return sb.toString();
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDLayoutAttributeObject in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDLayoutAttributeObjectTest.java
+
+Where org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf → org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDLayoutAttributeObjectTest.java

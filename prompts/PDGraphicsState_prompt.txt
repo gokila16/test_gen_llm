@@ -1,0 +1,799 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.graphics.state.PDGraphicsState
+PACKAGE: org.apache.pdfbox.pdmodel.graphics.state
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] void setLineJoin(int value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setLineJoin(int value)
+    {
+        lineJoin = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setFlatness(double value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setFlatness(double value)
+    {
+        flatness = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setStrokingColorSpace(PDColorSpace colorSpace)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setStrokingColorSpace(PDColorSpace colorSpace)
+    {
+        strokingColorSpace = colorSpace;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDColor getStrokingColor()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDColor getStrokingColor()
+    {
+        return strokingColor;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDColorSpace getStrokingColorSpace()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDColorSpace getStrokingColorSpace()
+    {
+        return strokingColorSpace;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setStrokingColor(PDColor color)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setStrokingColor(PDColor color)
+    {
+        strokingColor = color;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Matrix getTextMatrix()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Matrix getTextMatrix()
+    {
+        return textMatrix;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Matrix getCurrentTransformationMatrix()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Matrix getCurrentTransformationMatrix()
+    {
+        return currentTransformationMatrix;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void intersectClippingPath(GeneralPath path)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void intersectClippingPath(GeneralPath path)
+    {
+        intersectClippingPath(new Path2D.Double(path), true);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Matrix getTextLineMatrix()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Matrix getTextLineMatrix()
+    {
+        return textLineMatrix;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDGraphicsState(PDRectangle page)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public PDGraphicsState(PDRectangle page)
+    {
+        clippingPaths.add(new Path2D.Double(page.toGeneralPath()));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setCurrentTransformationMatrix(Matrix value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setCurrentTransformationMatrix(Matrix value)
+    {
+        currentTransformationMatrix = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDSoftMask getSoftMask()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDSoftMask getSoftMask() 
+    {
+        return softMask;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextMatrix(Matrix value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTextMatrix(Matrix value)
+    {
+        textMatrix = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextLineMatrix(Matrix value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTextLineMatrix(Matrix value)
+    {
+        textLineMatrix = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setNonStrokingColorSpace(PDColorSpace colorSpace)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setNonStrokingColorSpace(PDColorSpace colorSpace)
+    {
+        nonStrokingColorSpace = colorSpace;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setNonStrokingColor(PDColor color)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setNonStrokingColor(PDColor color)
+    {
+        nonStrokingColor = color;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBlendMode(BlendMode blendMode)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 8 | Params: 1
+│  Body:
+    public void setBlendMode(BlendMode blendMode)
+    {
+        if (blendMode == null)
+        {
+            throw new IllegalArgumentException("blendMode parameter cannot be null");
+        }
+        this.blendMode = blendMode;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAlphaConstant(double value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAlphaConstant(double value)
+    {
+        alphaConstant = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setNonStrokeAlphaConstant(double value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setNonStrokeAlphaConstant(double value)
+    {
+        nonStrokingAlphaConstant = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setSoftMask(PDSoftMask softMask)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setSoftMask(PDSoftMask softMask)
+    {
+        this.softMask = softMask;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLineDashPattern(PDLineDashPattern value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setLineDashPattern(PDLineDashPattern value)
+    {
+        lineDashPattern = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDTextState getTextState()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDTextState getTextState()
+    {
+        return textState;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] PDGraphicsState clone()
+│  Kind: Public Method
+│  Complexity: 4 | LOC: 23 | Params: 0
+│  Body:
+    public PDGraphicsState clone()
+    {
+        try
+        {
+            PDGraphicsState clone = (PDGraphicsState)super.clone();
+            clone.textState = textState.clone();
+            clone.currentTransformationMatrix = currentTransformationMatrix.clone();
+            clone.strokingColor = strokingColor; // immutable
+            clone.nonStrokingColor = nonStrokingColor; // immutable
+            clone.lineDashPattern = lineDashPattern; // immutable
+            clone.clippingPaths = clippingPaths; // not cloned, see intersectClippingPath
+            clone.clippingPathCache = clippingPathCache;
+            clone.isClippingPathDirty = false;
+            clone.textLineMatrix = textLineMatrix == null ? null : textLineMatrix.clone();
+            clone.textMatrix = textMatrix == null ? null : textMatrix.clone();
+            return clone;
+        }
+        catch (CloneNotSupportedException e)
+        {
+            // should not happen
+            throw new RuntimeException(e);
+        }
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] double getAlphaConstant()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public double getAlphaConstant()
+    {
+        return alphaConstant;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] BlendMode getBlendMode()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public BlendMode getBlendMode()
+    {
+        return blendMode;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] Area getCurrentClippingPath()
+│  Kind: Public Method
+│  Complexity: 5 | LOC: 27 | Params: 0
+│  Body:
+    public Area getCurrentClippingPath()
+    {
+        // If there is just a single clipping path, no intersections are needed.
+        if (clippingPaths.size() == 1)
+        {
+            if (clippingPathCache == null)
+            {
+                clippingPathCache = new Area(clippingPaths.get(0));
+            }
+            return clippingPathCache;
+        }
+        // calculate the intersected overall bounding box for all clipping paths
+        Rectangle2D boundingBox = clippingPaths.get(0).getBounds2D();
+        for (int i = 1; i < clippingPaths.size(); i++)
+        {
+            Rectangle2D.intersect(boundingBox, clippingPaths.get(i).getBounds2D(), boundingBox);
+        }
+        // use the overall bounding box as starting area
+        Area clippingArea = new Area(boundingBox);
+        // combine all clipping paths to a single area
+        for (int i = 0; i < clippingPaths.size(); i++)
+        {
+            Area nextArea = new Area(clippingPaths.get(i));
+            clippingArea.intersect(nextArea);
+            nextArea.reset();
+        }
+        clippingPathCache = clippingArea;
+        // Replace the list of individual clipping paths with the intersection
+        clippingPaths = new ArrayList<>(1);
+        clippingPaths.add(new Path2D.Double(clippingArea));
+        return clippingArea;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] List<Path2D> getCurrentClippingPaths()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public List<Path2D> getCurrentClippingPaths()
+    {
+        return clippingPaths;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] double getFlatness()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public double getFlatness()
+    {
+        return flatness;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getLineCap()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public int getLineCap()
+    {
+        return lineCap;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDLineDashPattern getLineDashPattern()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDLineDashPattern getLineDashPattern()
+    {
+        return lineDashPattern;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getLineJoin()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public int getLineJoin()
+    {
+        return lineJoin;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getLineWidth()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getLineWidth()
+    {
+        return lineWidth;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] float getMiterLimit()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public float getMiterLimit()
+    {
+        return miterLimit;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] double getNonStrokeAlphaConstant()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public double getNonStrokeAlphaConstant()
+    {
+        return nonStrokingAlphaConstant;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDColor getNonStrokingColor()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDColor getNonStrokingColor()
+    {
+        return nonStrokingColor;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDColorSpace getNonStrokingColorSpace()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDColorSpace getNonStrokingColorSpace()
+    {
+        return nonStrokingColorSpace;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Composite getNonStrokingJavaComposite()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Composite getNonStrokingJavaComposite()
+    {
+        return BlendComposite.getInstance(blendMode, (float) nonStrokingAlphaConstant);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] int getOverprintMode()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public int getOverprintMode()
+    {
+        return overprintMode;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] RenderingIntent getRenderingIntent()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public RenderingIntent getRenderingIntent()
+    {
+        return renderingIntent;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] double getSmoothness()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public double getSmoothness()
+    {
+        return smoothness;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] Composite getStrokingJavaComposite()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public Composite getStrokingJavaComposite()
+    {
+        return BlendComposite.getInstance(blendMode, (float) alphaConstant);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] COSBase getTransfer()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public COSBase getTransfer()
+    {
+        return transfer;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void intersectClippingPath(Area area)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void intersectClippingPath(Area area)
+    {
+        intersectClippingPath(new Path2D.Double(area), false);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isAlphaSource()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isAlphaSource()
+    {
+        return alphaSource;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isNonStrokingOverprint()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isNonStrokingOverprint()
+    {
+        return nonStrokingOverprint;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isOverprint()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isOverprint()
+    {
+        return overprint;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isStrokeAdjustment()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isStrokeAdjustment()
+    {
+        return strokeAdjustment;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAlphaSource(boolean value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAlphaSource(boolean value)
+    {
+        alphaSource = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLineCap(int value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setLineCap(int value)
+    {
+        lineCap = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setLineWidth(float value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setLineWidth(float value)
+    {
+        lineWidth = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setMiterLimit(float value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setMiterLimit(float value)
+    {
+        miterLimit = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setNonStrokingOverprint(boolean value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setNonStrokingOverprint(boolean value)
+    {
+        nonStrokingOverprint = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setOverprint(boolean value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setOverprint(boolean value)
+    {
+        overprint = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setOverprintMode(int value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setOverprintMode(int value)
+    {
+        overprintMode = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setRenderingIntent(RenderingIntent value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setRenderingIntent(RenderingIntent value)
+    {
+        renderingIntent = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setSmoothness(double value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setSmoothness(double value)
+    {
+        smoothness = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setStrokeAdjustment(boolean value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setStrokeAdjustment(boolean value)
+    {
+        strokeAdjustment = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextState(PDTextState value)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTextState(PDTextState value)
+    {
+        textState = value;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTransfer(COSBase transfer)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTransfer(COSBase transfer)
+    {
+        this.transfer = transfer;
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.graphics.state.PDGraphicsState in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/graphics/state/PDGraphicsStateTest.java
+
+Where org/apache/pdfbox/pdmodel/graphics/state is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel.graphics.state → org/apache/pdfbox/pdmodel/graphics/state
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDGraphicsStateTest.java

@@ -1,0 +1,469 @@
+You are a senior Java test engineer with deep expertise in Apache PDFBox.
+You have the full PDFBox project loaded in this workspace.
+
+TASK: Generate a production-quality JUnit 5 test class for the target class below.
+
+═══════════════════════════════════════════════════
+TARGET CLASS: org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
+PACKAGE: org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline
+═══════════════════════════════════════════════════
+
+METHODS TO TEST:
+
+┌─ [SIMPLE] PDOutlineItem getNextSibling()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDOutlineItem getNextSibling()
+    {
+        return getOutlineItem(COSName.NEXT);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDOutlineItem(COSDictionary dic)
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public PDOutlineItem( COSDictionary dic )
+    {
+        super( dic );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void insertSiblingAfter(PDOutlineItem newSibling)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 19 | Params: 1
+│  Body:
+    public void insertSiblingAfter(PDOutlineItem newSibling)
+    {
+        requireSingleNode(newSibling);
+        PDOutlineNode parent = getParent();
+        newSibling.setParent(parent);
+        PDOutlineItem next = getNextSibling();
+        setNextSibling(newSibling);
+        newSibling.setPreviousSibling(this);
+        if (next != null)
+        {
+            newSibling.setNextSibling(next);
+            next.setPreviousSibling(newSibling);
+        }
+        else if (parent != null)
+        {
+            getParent().setLastChild(newSibling);
+        }
+        updateParentOpenCountForAddedChild(newSibling);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [COMPLEX] PDPage findDestinationPage(PDDocument doc)
+│  Kind: Public Method
+│  Complexity: 9 | LOC: 43 | Params: 1
+│  Body:
+    public PDPage findDestinationPage(PDDocument doc) throws IOException
+    {
+        PDDestination dest = getDestination();
+        if (dest == null)
+        {
+            PDAction outlineAction = getAction();
+            if (outlineAction instanceof PDActionGoTo)
+            {
+                dest = ((PDActionGoTo) outlineAction).getDestination();
+            }
+        }
+        if (dest == null)
+        {
+            return null;
+        }
+
+        PDPageDestination pageDestination = null;
+        if (dest instanceof PDNamedDestination)
+        {
+            pageDestination = doc.getDocumentCatalog().findNamedDestinationPage((PDNamedDestination) dest);
+            if (pageDestination == null)
+            {
+                return null;
+            }
+        }
+        else if (dest instanceof PDPageDestination)
+        {
+            pageDestination = (PDPageDestination) dest;
+        }
+        else
+        {
+            throw new IOException("Error: Unknown destination type " + dest);
+        }
+
+        PDPage page = pageDestination.getPage();
+        if (page == null)
+        {
+            // Malformed PDF: local destinations must have a page object,
+            // not a page number, these are meant for remote destinations.
+            int pageNumber = pageDestination.getPageNumber();
+            if (pageNumber != -1)
+            {
+                page = doc.getPage(pageNumber);
+            }
+        }
+        return page;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDOutlineItem getPreviousSibling()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDOutlineItem getPreviousSibling()
+    {
+        return getOutlineItem(COSName.PREV);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDOutlineItem()
+│  Kind: Public Constructor
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDOutlineItem()
+    {
+        super();
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDAction getAction()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDAction getAction()
+    {
+        return PDActionFactory.createAction(getCOSObject().getCOSDictionary(COSName.A));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDDestination getDestination()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public PDDestination getDestination() throws IOException
+    {
+        return PDDestination.create(getCOSObject().getDictionaryObject(COSName.DEST));
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDStructureElement getStructureElement()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 5 | Params: 0
+│  Body:
+    public PDStructureElement getStructureElement()
+    {
+        COSDictionary dic = getCOSObject().getCOSDictionary(COSName.SE);
+        return dic != null ? new PDStructureElement(dic) : null;
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] PDColor getTextColor()
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 11 | Params: 0
+│  Body:
+    public PDColor getTextColor()
+    {
+        COSArray csValues = getCOSObject().getCOSArray(COSName.C);
+        if( csValues == null )
+        {
+            csValues = new COSArray();
+            csValues.growToSize( 3, new COSFloat( 0 ) );
+            getCOSObject().setItem( COSName.C, csValues );
+        }
+        return new PDColor(csValues, PDDeviceRGB.INSTANCE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] String getTitle()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public String getTitle()
+    {
+        return getCOSObject().getString(COSName.TITLE);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [MODERATE] void insertSiblingBefore(PDOutlineItem newSibling)
+│  Kind: Public Method
+│  Complexity: 3 | LOC: 19 | Params: 1
+│  Body:
+    public void insertSiblingBefore(PDOutlineItem newSibling)
+    {
+        requireSingleNode(newSibling);
+        PDOutlineNode parent = getParent();
+        newSibling.setParent(parent);
+        PDOutlineItem previous = getPreviousSibling();
+        setPreviousSibling(newSibling);
+        newSibling.setNextSibling(this);
+        if (previous != null)
+        {
+            previous.setNextSibling(newSibling);
+            newSibling.setPreviousSibling(previous);
+        }
+        else if (parent != null)
+        {
+            getParent().setFirstChild(newSibling);
+        }
+        updateParentOpenCountForAddedChild(newSibling);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isBold()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isBold()
+    {
+        return getCOSObject().getFlag( COSName.F, BOLD_FLAG );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] boolean isItalic()
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 0
+│  Body:
+    public boolean isItalic()
+    {
+        return getCOSObject().getFlag( COSName.F, ITALIC_FLAG );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setAction(PDAction action)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setAction( PDAction action )
+    {
+        getCOSObject().setItem(COSName.A, action);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setBold(boolean bold)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setBold( boolean bold )
+    {
+        getCOSObject().setFlag( COSName.F, BOLD_FLAG, bold );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDestination(PDDestination dest)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setDestination(PDDestination dest)
+    {
+        getCOSObject().setItem(COSName.DEST, dest);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setDestination(PDPage page)
+│  Kind: Public Method
+│  Complexity: 2 | LOC: 10 | Params: 1
+│  Body:
+    public void setDestination(PDPage page)
+    {
+        PDPageXYZDestination dest = null;
+        if( page != null )
+        {
+            dest = new PDPageXYZDestination();
+            dest.setPage( page );
+        }
+        setDestination( dest );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setItalic(boolean italic)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setItalic( boolean italic )
+    {
+        getCOSObject().setFlag( COSName.F, ITALIC_FLAG, italic );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setStructureElement(PDStructureElement structureElement)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setStructureElement( PDStructureElement structureElement )
+    {
+        getCOSObject().setItem(COSName.SE, structureElement);
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextColor(PDColor textColor)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTextColor( PDColor textColor )
+    {
+        getCOSObject().setItem( COSName.C, textColor.toCOSArray() );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTextColor(Color textColor)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 8 | Params: 1
+│  Body:
+    public void setTextColor( Color textColor )
+    {
+        COSArray array = new COSArray();
+        array.add( new COSFloat( textColor.getRed()/255f));
+        array.add( new COSFloat( textColor.getGreen()/255f));
+        array.add( new COSFloat( textColor.getBlue()/255f));
+        getCOSObject().setItem( COSName.C, array );
+    }
+└───────────────────────────────────────────────────
+
+┌─ [SIMPLE] void setTitle(String title)
+│  Kind: Public Method
+│  Complexity: 1 | LOC: 4 | Params: 1
+│  Body:
+    public void setTitle(String title)
+    {
+        getCOSObject().setString(COSName.TITLE, title);
+    }
+└───────────────────────────────────────────────────
+
+
+═══════════════════════════════════════════════════
+BEFORE WRITING A SINGLE LINE OF CODE — DO THIS:
+═══════════════════════════════════════════════════
+
+1. Open the source file for org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem in the project
+2. Read the FULL class — not just the methods listed above
+3. Identify: what does this class extend? what interfaces does it implement?
+4. For every parameter type in every method signature, find that class 
+   in the project and confirm how it is constructed
+5. For every method body, trace every branch (if/else/switch/catch) 
+   and plan one test per branch
+6. Check src/test/resources and note what test files actually exist
+7. Only after all of the above — start writing code
+
+═══════════════════════════════════════════════════
+STRICT RULES — VIOLATION OF ANY RULE = INVALID OUTPUT
+═══════════════════════════════════════════════════
+
+## API CORRECTNESS (Prevents hallucination)
+
+RULE 1: Before calling any method on any object, verify that method exists
+        in the actual source file. If you cannot find it in the project 
+        source, do not call it.
+
+RULE 2: Before writing `new ClassName(args)`, open that class in the project
+        and confirm the exact constructor signature including parameter types
+        and order. Never guess constructor arguments.
+
+RULE 3: Never call a method that is not public. Check the access modifier 
+        in the source before calling it.
+
+RULE 4: Never access fields directly (obj.fieldName). Always use the 
+        public getter method. If no getter exists, that field is 
+        inaccessible — do not use it.
+
+RULE 5: Never instantiate an abstract class. Before writing `new X()`,
+        check if X is declared abstract. If it is, find a concrete 
+        subclass in the project and use that instead.
+
+RULE 6: Never invent import statements. Every import must correspond to 
+        a class that actually exists in the project or in java.*.
+        Check the package structure before importing.
+
+RULE 7: Never chain method calls. Every return value must be assigned 
+        to a typed variable first.
+        WRONG:  doc.getPage(0).getMediaBox().getWidth()
+        RIGHT:  PDPage page = doc.getPage(0);
+                PDRectangle box = page.getMediaBox();
+                float width = box.getWidth();
+
+RULE 8: When a method is overloaded, use the exact signature that matches
+        your argument types. Check all overloads in the source.
+
+## TEST DESIGN (Ensures correctness is tested)
+
+RULE 9: Every branch in the method body must have a corresponding test.
+        For each if/else, write one test where the condition is true 
+        and one where it is false.
+        For each catch block, write one test that triggers that exception.
+        For each null check, write one test passing null.
+
+RULE 10: Never write assertTrue(true) or assertNotNull alone as the only
+         assertion. Every test must assert something specific about 
+         the method's behavior or return value.
+
+RULE 11: For methods returning a value, assert the exact value or a 
+         meaningful property of that value — not just that it is non-null.
+
+RULE 12: For void methods, assert the observable side effect — call a 
+         getter that reflects the change, or verify an exception is thrown.
+
+RULE 13: For assertThrows: look at the method body and identify the exact 
+         line that throws. Read what exception class is actually thrown 
+         or declared. Never assume IOException — check the actual throw 
+         statement.
+
+RULE 14: Never use File.createTempFile() for happy path tests. Use real 
+         files from src/test/resources. List the files you can see there 
+         and pick the appropriate one.
+
+RULE 15: Never hardcode a numeric assertion value that comes from file 
+         content (page count, string value from PDF) unless you have 
+         opened that file in the project and confirmed the value.
+         If you cannot confirm it, use assertNotNull or assertTrue 
+         with a meaningful condition instead.
+
+## CODE QUALITY
+
+RULE 16: Add `throws Exception` to every @Test method signature.
+
+RULE 17: Any PDDocument or stream opened in a test must be closed.
+         Use try-with-resources or @AfterEach for cleanup.
+         
+RULE 18: Use @BeforeEach to set up objects shared across multiple tests.
+         Do not repeat construction code in every test method.
+
+RULE 19: Never pass a bare null to an overloaded method. Always cast:
+         WRONG:  method(null)
+         RIGHT:  method((ClassName) null)
+
+RULE 20: If a class requires complex multi-step construction that you 
+         cannot verify from the source, write a clear comment:
+         // SKIP: cannot construct X without [reason]
+         and move to the next method. Do not guess.
+
+RULE 21: No Mockito. No mocking frameworks of any kind. 
+         Test against the real implementation.
+
+RULE 22: One test class per file. No inner test classes.
+
+RULE 23: Test method names must describe what is being tested:
+         WRONG:  test1(), testMethod()
+         RIGHT:  testGetRotationReturnsDefaultZeroWhenNotSet()
+                 testLoadThrowsIOExceptionForInvalidFile()
+
+═══════════════════════════════════════════════════
+OUTPUT LOCATION
+═══════════════════════════════════════════════════
+
+Save the generated test file to EXACTLY this path:
+
+generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/documentnavigation/outline/PDOutlineItemTest.java
+
+Where org/apache/pdfbox/pdmodel/interactive/documentnavigation/outline is the package with dots replaced by slashes:
+org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline → org/apache/pdfbox/pdmodel/interactive/documentnavigation/outline
+
+Example:
+Package:   org.apache.pdfbox.pdmodel.interactive.annotation
+File path: generated_tests/src/test/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionaryTest.java
+
+IMPORTANT:
+- Create the directory if it does not exist
+- Never flatten the package structure
+- Never put all test files in the same folder
+- The file name must be exactly PDOutlineItemTest.java
